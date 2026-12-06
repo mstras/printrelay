@@ -1,5 +1,5 @@
 ; PrintRelay Connector — Windows installer (Inno Setup 6/7)
-; Build:  iscc /DAppVersion=2.0.0 /DSourceDir=..\..\dist\PrintRelayConnector printrelay-connector.iss
+; Build:  iscc /DAppVersion=1.0.0 /DSourceDir=..\..\dist\PrintRelayConnector printrelay-connector.iss
 ;
 ; Per-user install (no admin rights needed), starts with Windows from the tray.
 ; Silent install for IT / RMM:

@@ -4,7 +4,7 @@ Clients (web UI, PWA share sheet, API/iOS Shortcuts) submit jobs here.
 Connectors — one per location (office, home, Mom's house…) — long-poll for
 work over plain HTTPS, so printers behind NAT need no inbound ports.
 
-v2: multiple users (admin/member), per-location access control, job ownership,
+Multiple users (admin/member), per-location access control, job ownership,
 page counting and usage reports.
 """
 from __future__ import annotations
@@ -40,6 +40,7 @@ except ImportError:  # page counting is optional
     PdfReader = None
 from fastapi.staticfiles import StaticFiles
 
+VERSION = "1.0.0"
 log = logging.getLogger("printrelay")
 logging.basicConfig(level=os.environ.get("LOG_LEVEL", "INFO"), format="%(asctime)s %(levelname)s %(message)s")
 
@@ -138,7 +139,7 @@ def db_init() -> None:
         );
         """
     )
-    # v1 → v2 migrations
+    # schema migrations for databases created by earlier builds
     _add_column("tokens", "user_id", "TEXT REFERENCES users(id) ON DELETE CASCADE")
     _add_column("connectors", "address", "TEXT")
     _add_column("connectors", "notes", "TEXT")
@@ -168,7 +169,7 @@ def bootstrap_admin() -> None:
             log.info("Created admin user %r", ADMIN_USERNAME)
     elif n == 0:
         log.warning("No users yet and ADMIN_PASSWORD is not set — set it to create the first admin.")
-    # Orphans from v1: sessions without a user are dropped; API tokens go to the first admin.
+    # Tokens from before user accounts existed: sessions are dropped; API tokens go to the first admin.
     _db.execute("DELETE FROM tokens WHERE kind='session' AND user_id IS NULL")
     admin = _db.execute("SELECT id FROM users WHERE role='admin' ORDER BY created_at LIMIT 1").fetchone()
     if admin:
@@ -569,7 +570,7 @@ async def lifespan(_: FastAPI):
     task.cancel()
 
 
-app = FastAPI(title="PrintRelay", lifespan=lifespan, docs_url="/api/docs", redoc_url=None)
+app = FastAPI(title="PrintRelay", version=VERSION, lifespan=lifespan, docs_url="/api/docs", redoc_url=None)
 
 # ---------------------------------------------------------------- auth endpoints
 
@@ -618,6 +619,7 @@ def logout(request: Request, response: Response):
 def me(user=Depends(require_user)):
     out = {k: user[k] for k in ("id", "username", "display_name", "role", "is_admin", "kind")}
     out["downloads_url"] = DOWNLOADS_URL
+    out["server_version"] = VERSION
     return out
 
 
@@ -1103,7 +1105,7 @@ def delete_token(tid: str, user=Depends(require_user)):
     return {"ok": True}
 
 
-# ---------------------------------------------------------------- connector protocol (unchanged from v1)
+# ---------------------------------------------------------------- connector protocol
 
 
 @app.post("/api/connector/hello")
@@ -1158,9 +1160,7 @@ _cancel_sent: dict[str, float] = {}
 
 
 def _pending_cancels(conn: sqlite3.Row) -> list[dict]:
-    """Cancels are pushed down the long-poll to v2+ connectors (v1 only learns them from the heartbeat)."""
-    if not (conn["version"] or "").split(".")[0].isdigit() or int((conn["version"] or "1").split(".")[0]) < 2:
-        return []
+    """Cancel requests are pushed down the long-poll (the heartbeat also carries them as a fallback)."""
     out = []
     for j in q("""SELECT j.id, j.cups_job_id FROM jobs j JOIN printers p ON p.id=j.printer_id
                   WHERE p.connector_id=? AND j.cancel_requested=1 AND j.state IN ('dispatched','printing')""",
@@ -1241,7 +1241,7 @@ async def connector_status(job_id: str, request: Request, conn=Depends(require_c
 @app.get("/healthz")
 def healthz():
     q1("SELECT 1")
-    return {"ok": True}
+    return {"ok": True, "version": VERSION}
 
 
 @app.exception_handler(HTTPException)

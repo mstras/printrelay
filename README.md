@@ -62,7 +62,6 @@ docker compose up -d printrelay printrelay-gotenberg
 
 You can't demote or disable the last admin. If you get locked out, restart the server with `ADMIN_RESET=true` to reset the `ADMIN_USERNAME` password back to `ADMIN_PASSWORD`, then remove that line again.
 
-**Upgrading from v1:** the database migrates itself on startup. The first admin is created from `ADMIN_USERNAME` and `ADMIN_PASSWORD`. Existing connectors become locations, which are open to everyone by default. Existing API tokens move to the admin, and everyone signs in again.
 
 > **Behind a reverse proxy:** connectors hold a request open for up to 25 s, so keep the proxy's read timeout at 60 s or more. That's the default for Pangolin, Traefik, Caddy, and NPM. Set `COOKIE_SECURE=true` if your proxy doesn't send `X-Forwarded-Proto`.
 
@@ -99,7 +98,7 @@ The window runs on the system web view: WebView2 on Windows, which comes with Wi
 
 **Linux commands:** `sudo printrelay-connector setup PR1:…` · `sudo printrelay-connector status` · `printrelay-connector printers` · `journalctl -u printrelay-connector -f`
 
-**Building the installers:** push a tag (`git tag v2.0.0 && git push --tags`) and `.github/workflows/release.yml` builds all four on GitHub's Windows, macOS (Apple Silicon and Intel), and Linux runners, then attaches them to a release. The web UI links to `…/releases/latest/download/<file>`. If the repo is private, set `CONNECTOR_DOWNLOADS_URL` on the server to wherever you host the files. You can also build locally with `connector/packaging/{windows/build.ps1, macos/build.sh, linux/build-deb.sh}`.
+**Building the installers:** push a tag (`git tag v1.0.0 && git push --tags`) and `.github/workflows/release.yml` builds all four on GitHub's Windows, macOS (Apple Silicon and Intel), and Linux runners, then attaches them to a release. The web UI links to `…/releases/latest/download/<file>`. If the repo is private, set `CONNECTOR_DOWNLOADS_URL` on the server to wherever you host the files. You can also build locally with `connector/packaging/{windows/build.ps1, macos/build.sh, linux/build-deb.sh}`.
 
 ### Docker connector (optional)
 

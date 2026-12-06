@@ -398,7 +398,7 @@ async function loadUsage() {
 
 // ---------- settings
 async function loadSettings() {
-  $('#whoami').innerHTML = `Signed in as <b>${esc(me.display_name)}</b> (${esc(me.username)}) · <span class="badge ${me.is_admin ? 'acc' : ''}">${esc(me.role)}</span>`;
+  $('#whoami').innerHTML = `Signed in as <b>${esc(me.display_name)}</b> (${esc(me.username)}) · <span class="badge ${me.is_admin ? 'acc' : ''}">${esc(me.role)}</span> · PrintRelay ${esc(me.server_version || '')}`;
   const reqs = [api('/api/tokens' + (me.is_admin ? '?scope=all' : ''))];
   if (me.is_admin) reqs.push(api('/api/locations'), api('/api/users'), api('/api/printers?include_hidden=true'));
   const [toks, locs, users, prs] = await Promise.all(reqs);

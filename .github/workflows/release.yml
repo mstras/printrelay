@@ -1,6 +1,6 @@
 name: Connector installers
 
-# Tag a release (git tag v2.0.0 && git push --tags) to build:
+# Tag a release (git tag v1.0.0 && git push --tags) to build:
 #   PrintRelay-Connector-Setup.exe               Windows 10/11 x64
 #   PrintRelay-Connector-macOS-AppleSilicon.dmg  macOS (M1 and newer)
 #   PrintRelay-Connector-macOS-Intel.dmg         macOS (Intel)
@@ -95,7 +95,13 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with: { path: out, merge-multiple: true }
+      - uses: actions/checkout@v4
+        with: { path: src, sparse-checkout: .github }
+      - name: Release notes
+        run: sed "s/<version>/${GITHUB_REF_NAME#v}/g" src/.github/release-notes.md > notes.md
       - uses: softprops/action-gh-release@v2
         with:
+          name: PrintRelay ${{ github.ref_name }}
+          body_path: notes.md
           files: out/*
           generate_release_notes: true
