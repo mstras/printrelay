@@ -1,0 +1,5 @@
+This installer bundles SumatraPDF (https://www.sumatrapdfreader.org), used only to send PDF and
+image files to Windows printers. SumatraPDF is free software licensed under the GNU General Public
+License v3 (https://www.gnu.org/licenses/gpl-3.0.html); its source code is available at
+https://github.com/sumatrapdfreader/sumatrapdf. SumatraPDF is an unmodified, separate program
+invoked from the command line.

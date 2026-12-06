@@ -1,0 +1,31 @@
+# Optional — most locations can use the Windows/Mac/Linux installers instead.
+# Run this at each location (office, Mom's house, apartment…) on any machine on the
+# same network as the printer(s), with that location's token from Settings → Locations.
+# It only makes outbound HTTPS calls to your PrintRelay server — no ports to open.
+
+services:
+  # Option A — the host already has CUPS with your printers configured.
+  printrelay-connector:
+    image: ghcr.io/mstras/printrelay-connector:latest
+    container_name: printrelay-connector
+    restart: unless-stopped
+    environment:
+      SETUP_CODE: ${PRINTRELAY_SETUP_CODE:?paste the setup code from Settings → Locations}
+      CUPS_SERVER: /run/cups/cups.sock
+    volumes:
+      - /run/cups:/run/cups
+
+  # Option B — no CUPS on the host: run CUPS inside the container and add
+  # network printers by IPP URI (works with any AirPrint / IPP Everywhere printer).
+  # Use this *instead of* option A (comment A out).
+  # printrelay-connector:
+  #   image: ghcr.io/mstras/printrelay-connector:latest
+  #   container_name: printrelay-connector
+  #   restart: unless-stopped
+  #   environment:
+  #     SETUP_CODE: ${PRINTRELAY_SETUP_CODE:?paste the setup code from Settings → Locations}
+  #     EMBEDDED_CUPS: "true"
+  #     PRINTERS: "Office_Laser=ipp://192.168.50.40/ipp/print;Kitchen_Inkjet=ipp://192.168.50.41/ipp/print"
+  #     DEFAULT_PRINTER: Office_Laser
+  #   volumes:
+  #     - /mnt/two/Containers/printrelay/cups:/etc/cups   # keeps printer setup across restarts

@@ -1,0 +1,601 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PrintRelay</title>
+<link rel="manifest" href="/static/manifest.webmanifest">
+<link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/static/icon-192.png">
+<meta name="theme-color" content="#1f6feb">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--fg:#14171c;--mut:#6a7280;--line:#e3e6eb;--acc:#1f6feb;--ok:#1a7f37;--warn:#9a6700;--bad:#cf222e;--r:12px}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1115;--card:#171a21;--fg:#e7eaf0;--mut:#8b93a1;--line:#272c36;--acc:#4c8dff;--ok:#3fb950;--warn:#d29922;--bad:#f85149}}
+a{color:var(--acc)}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:calc(env(safe-area-inset-top) + 10px) 12px 10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header h1{font-size:17px;margin:0;flex:1;display:flex;align-items:center;gap:8px;white-space:nowrap}
+header img{width:24px;height:24px}
+nav{display:flex;gap:2px;overflow-x:auto}
+nav button{background:none;border:0;color:var(--mut);font:inherit;padding:6px 10px;border-radius:8px;cursor:pointer;white-space:nowrap}
+nav button.on{color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent)}
+main{max-width:860px;margin:0 auto;padding:16px 14px 80px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:14px}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:0 0 10px;display:flex;align-items:center;gap:8px}
+h2 .sp{flex:1}
+h3{font-size:14px;margin:14px 0 6px;display:flex;align-items:center;gap:8px}
+h3:first-child{margin-top:0}
+label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
+input,select{width:100%;padding:10px 11px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--fg);font:inherit}
+input[type=checkbox],input[type=radio]{width:auto}
+.check{display:flex;gap:8px;align-items:center;color:var(--fg);margin:6px 0;font-size:14px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:520px){.row{grid-template-columns:1fr}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 16px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:inherit;cursor:pointer;text-decoration:none}
+.btn.primary{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+.btn.small{padding:5px 10px;font-size:13px}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.danger{color:var(--bad)}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.drop{border:2px dashed var(--line);border-radius:var(--r);padding:26px;text-align:center;color:var(--mut);cursor:pointer;transition:.15s}
+.drop.over{border-color:var(--acc);color:var(--acc)}
+.drop strong{color:var(--fg)}
+.loc-head{display:flex;align-items:center;gap:8px;margin:14px 0 6px;font-size:13px;color:var(--mut);font-weight:600}
+.loc-head:first-child{margin-top:0}
+.printers{display:grid;gap:8px}
+.pr{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;cursor:pointer}
+.pr.sel{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.pr.off{opacity:.55}
+.pr .nm{font-weight:600}.pr .sub{font-size:12.5px;color:var(--mut)}
+.dot{width:9px;height:9px;border-radius:50%;flex:none;background:var(--mut)}
+.dot.idle,.dot.done,.dot.on{background:var(--ok)}.dot.printing,.dot.dispatched,.dot.queued{background:var(--warn)}.dot.stopped,.dot.failed{background:var(--bad)}
+.badge{font-size:11px;padding:1px 7px;border-radius:99px;border:1px solid var(--line);color:var(--mut);font-weight:500}
+.badge.acc{color:var(--acc);border-color:color-mix(in srgb,var(--acc) 40%,transparent)}
+.job{display:flex;gap:10px;align-items:flex-start;padding:11px 0;border-top:1px solid var(--line)}
+.job:first-child{border-top:0}
+.job .t{font-weight:600;word-break:break-word}.job .m{font-size:12.5px;color:var(--mut)}
+.job .acts{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+details summary{cursor:pointer;color:var(--mut);font-size:13px;margin-top:12px}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 18px);transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:.2s;pointer-events:none;max-width:90vw;z-index:9}
+.toast.on{opacity:1}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;word-break:break-all;background:var(--bg);border:1px solid var(--line);padding:8px 10px;border-radius:8px}
+pre.mono{white-space:pre-wrap;margin:6px 0}
+.hide{display:none!important}
+.muted{color:var(--mut);font-size:13px}
+.login{max-width:360px;margin:12vh auto;padding:0 14px}
+.item{padding:12px 0;border-top:1px solid var(--line)}
+.item:first-child{border-top:0;padding-top:0}
+.item-row{display:flex;align-items:center;gap:10px}
+.item-row .grow{flex:1;min-width:0}
+.panel{margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.panel input,.panel select{background:var(--card)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.seg button{border:0;background:none;color:var(--mut);padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
+.seg button.on{background:var(--acc);color:#fff}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 6px;border-top:1px solid var(--line)}
+th{color:var(--mut);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em;border-top:0}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+.stat{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.stat b{display:block;font-size:22px}
+.stat span{font-size:12px;color:var(--mut)}
+.users-pick{max-height:200px;overflow:auto;border:1px solid var(--line);border-radius:9px;padding:4px 10px;background:var(--card)}
+</style>
+</head>
+<body>
+<div id="login" class="login hide">
+  <div class="card">
+    <h1 style="font-size:20px;margin:0 0 6px;display:flex;gap:8px;align-items:center"><img src="/static/icon.svg" width="26">PrintRelay</h1>
+    <p class="muted" id="loginNote">Sign in to print.</p>
+    <form id="loginForm">
+      <label>Username</label><input id="un" autocomplete="username" autocapitalize="none" autocorrect="off">
+      <label>Password</label><input type="password" id="pw" autocomplete="current-password">
+      <div style="margin-top:14px"><button class="btn primary" style="width:100%">Sign in</button></div>
+    </form>
+  </div>
+</div>
+
+<div id="app" class="hide">
+<header>
+  <h1><img src="/static/icon.svg" alt="">PrintRelay</h1>
+  <nav><button data-tab="print" class="on">Print</button><button data-tab="jobs">Jobs</button><button data-tab="usage" class="admin">Usage</button><button data-tab="settings">Settings</button></nav>
+</header>
+<main>
+  <!-- PRINT -->
+  <section id="tab-print">
+    <div class="card">
+      <h2>Document</h2>
+      <div class="drop" id="drop"><div id="dropText"></div></div>
+      <input type="file" id="file" class="hide">
+    </div>
+    <div class="card">
+      <h2>Printer <span class="sp"></span><button class="btn small" id="setMyDefault">Make my default</button></h2>
+      <div id="printers"><div class="muted">Loading…</div></div>
+    </div>
+    <div class="card">
+      <h2>Options</h2>
+      <div class="row">
+        <div><label>Copies</label><input type="number" id="copies" min="1" max="99" value="1"></div>
+        <div><label>Pages</label><input id="pages" placeholder="All (e.g. 1-3,5)" inputmode="numeric"></div>
+      </div>
+      <div class="row">
+        <div><label>Two-sided</label><select id="sides"><option value="">Printer default</option><option value="one-sided">Off</option><option value="two-sided-long-edge">Long edge</option><option value="two-sided-short-edge">Short edge</option></select></div>
+        <div><label>Color</label><select id="color"><option value="">Printer default</option><option value="color">Color</option><option value="monochrome">Black &amp; white</option></select></div>
+      </div>
+      <div class="row">
+        <div><label>Paper size</label><select id="media"><option value="">Printer default</option></select></div>
+        <div><label>Orientation</label><select id="orientation"><option value="">Auto</option><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select></div>
+      </div>
+      <label class="check"><input type="checkbox" id="fit"> Fit to page</label>
+      <details id="advWrap"><summary>Advanced printer options</summary><div id="adv"></div></details>
+    </div>
+    <button class="btn primary" id="printBtn" style="width:100%;padding:14px;font-size:16px" disabled>Print</button>
+  </section>
+
+  <!-- JOBS -->
+  <section id="tab-jobs" class="hide">
+    <div class="card">
+      <h2>Jobs <span class="sp"></span>
+        <span class="seg admin" id="jobScope"><button data-s="mine" class="on">Mine</button><button data-s="all">Everyone</button></span>
+      </h2>
+      <div class="row admin hide" id="jobFilters" style="margin-bottom:8px">
+        <select id="jobUser"><option value="">All people</option></select>
+        <select id="jobLoc"><option value="">All locations</option></select>
+      </div>
+      <div id="jobs"><div class="muted">Loading…</div></div>
+    </div>
+  </section>
+
+  <!-- USAGE (admin) -->
+  <section id="tab-usage" class="hide">
+    <div class="card">
+      <h2>Usage</h2>
+      <div class="row">
+        <div><label>From</label><input type="date" id="uFrom"></div>
+        <div><label>To</label><input type="date" id="uTo"></div>
+      </div>
+      <div class="btns" style="align-items:center">
+        <span class="seg" id="uGroup"><button data-g="user" class="on">By person</button><button data-g="location">By location</button><button data-g="printer">By printer</button></span>
+        <span class="sp" style="flex:1"></span>
+        <a class="btn small" id="uCsv" href="#">Download CSV</a>
+      </div>
+    </div>
+    <div class="card">
+      <div class="stats" id="uStats"></div>
+      <div id="uTable"></div>
+      <p class="muted" style="margin:10px 0 0">Pages = document pages × selected range × copies, for completed jobs. Counted for PDFs and images; other formats are tallied as jobs only.</p>
+    </div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section id="tab-settings" class="hide">
+    <div class="card">
+      <h2>Your account</h2>
+      <div class="muted" id="whoami"></div>
+      <details><summary>Change password</summary>
+        <div class="panel"><label>Current password</label><input type="password" id="pwCur" autocomplete="current-password">
+        <label>New password (8+ characters)</label><input type="password" id="pwNew" autocomplete="new-password">
+        <div class="btns"><button class="btn primary small" id="pwSave">Update password</button></div></div>
+      </details>
+      <div class="btns"><button class="btn danger small" id="logout">Sign out</button><a class="btn small" href="/api/docs" target="_blank">API docs</a></div>
+    </div>
+
+    <div class="card admin">
+      <h2>Locations <span class="sp"></span><button class="btn small" id="newLocBtn">+ Add location</button></h2>
+      <p class="muted" style="margin-top:0">Each location (office, home, Mom's house…) runs one connector next to its printers. Install the connector app there (Windows, Mac, Linux or Docker) — it only makes outbound connections, so there's nothing to port-forward.</p>
+      <div id="newLoc" class="panel hide"></div>
+      <div id="locations"></div>
+    </div>
+
+    <div class="card admin">
+      <h2>People <span class="sp"></span><button class="btn small" id="newUserBtn">+ Add person</button></h2>
+      <p class="muted" style="margin-top:0"><b>Admins</b> see everything and manage settings. <b>Members</b> print to open locations plus any restricted ones they're given, and only see their own jobs.</p>
+      <div id="newUser" class="panel hide"></div>
+      <div id="users"></div>
+    </div>
+
+    <div class="card admin">
+      <h2>Printers</h2>
+      <div id="printerAdmin"></div>
+    </div>
+
+    <div class="card">
+      <h2>API tokens</h2>
+      <p class="muted" style="margin-top:0">For iOS Shortcuts and scripts. Jobs sent with a token are logged under your name. Send <span class="mono" style="padding:1px 5px">Authorization: Bearer &lt;token&gt;</span> to <span class="mono" style="padding:1px 5px">POST /api/jobs</span>.</p>
+      <div id="tokens"></div>
+      <div style="display:flex;gap:8px;margin-top:12px"><input id="tokName" placeholder="Name, e.g. iPhone Shortcut"><button class="btn" id="addTok">Create</button></div>
+      <div id="tokNew" class="hide" style="margin-top:12px"></div>
+    </div>
+  </section>
+</main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = { get(k){ try { return localStorage.getItem(k) } catch { return null } }, set(k,v){ try { localStorage.setItem(k,v) } catch {} } };
+let me = null, printers = [], selected = null, chosenFile = null, pendingId = null, jobTimer = null, jobScope = 'mine', uGroup = 'user';
+let usersCache = [], locsCache = [];
+
+function toast(msg, ms = 2600) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), ms); }
+async function api(path, opts = {}) {
+  const r = await fetch(path, { credentials: 'same-origin', ...opts,
+    headers: opts.body && !(opts.body instanceof FormData) ? { 'Content-Type': 'application/json' } : undefined });
+  if (r.status === 401 && !path.includes('/login')) { showLogin(); throw new Error('Signed out'); }
+  const data = r.headers.get('content-type')?.includes('json') ? await r.json() : null;
+  if (!r.ok) throw new Error(data?.error || (Array.isArray(data?.detail) ? data.detail[0]?.msg : data?.detail) || `HTTP ${r.status}`);
+  return data;
+}
+const post = (p, b, m = 'POST') => api(p, { method: m, body: JSON.stringify(b || {}) });
+const ago = t => { if (!t) return 'never'; const s = Date.now()/1000 - t; if (s < 60) return 'just now'; if (s < 3600) return Math.floor(s/60)+'m ago'; if (s < 86400) return Math.floor(s/3600)+'h ago'; return new Date(t*1000).toLocaleDateString(); };
+const fmtSize = b => b > 1048576 ? (b/1048576).toFixed(1)+' MB' : Math.ceil(b/1024)+' KB';
+const copyBtn = text => `<button class="btn small" onclick="navigator.clipboard.writeText(${esc(JSON.stringify(text))}).then(()=>toast('Copied'))">Copy</button>`;
+
+function showLogin(note) { $('#app').classList.add('hide'); $('#login').classList.remove('hide'); if (note) $('#loginNote').textContent = note; setTimeout(() => $('#un').focus(), 50); }
+$('#loginForm').onsubmit = async e => {
+  e.preventDefault();
+  try { await post('/api/login', { username: $('#un').value, password: $('#pw').value }); $('#pw').value = ''; $('#login').classList.add('hide'); start(); }
+  catch (err) { toast(err.message); }
+};
+
+// ---------- tabs
+$$('nav button').forEach(b => b.onclick = () => tab(b.dataset.tab));
+function tab(name) {
+  $$('nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
+  ['print','jobs','usage','settings'].forEach(n => $('#tab-'+n).classList.toggle('hide', n !== name));
+  clearInterval(jobTimer);
+  if (name === 'jobs') { loadJobs(); jobTimer = setInterval(loadJobs, 3000); }
+  if (name === 'usage') loadUsage();
+  if (name === 'settings') loadSettings();
+  if (name === 'print') loadPrinters();
+}
+
+// ---------- file picking
+const EMPTY_DROP = '<strong>Tap to choose a file</strong> or drop it here<br><span class="muted">PDF, images, text, Office docs</span>';
+$('#dropText').innerHTML = EMPTY_DROP;
+const drop = $('#drop');
+drop.onclick = () => $('#file').click();
+$('#file').onchange = e => setFile(e.target.files[0]);
+['dragenter','dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave','drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', e => e.dataTransfer.files[0] && setFile(e.dataTransfer.files[0]));
+document.addEventListener('paste', e => { const f = [...(e.clipboardData?.files||[])][0]; if (f) setFile(f); });
+function setFile(f, label) {
+  chosenFile = f || null; if (f) pendingId = null;
+  if (f || label) $('#dropText').innerHTML = `<strong>${esc(label || f.name)}</strong><br><span class="muted">${f ? fmtSize(f.size) + ' · ' : ''}tap to change</span>`;
+  updateBtn();
+}
+function updateBtn() { $('#printBtn').disabled = !(chosenFile || pendingId) || !selected; }
+
+// ---------- printers (grouped by location)
+async function loadPrinters() {
+  printers = await api('/api/printers');
+  const box = $('#printers');
+  if (!printers.length) {
+    box.innerHTML = me.is_admin ? '<div class="muted">No printers yet. Add a location in Settings and start its connector.</div>' : '<div class="muted">No printers are shared with you yet — ask an admin.</div>';
+    selected = null; updateBtn(); return;
+  }
+  const remembered = store.get('pr_last_printer');
+  if (!selected || !printers.find(p => p.id === selected)) {
+    selected = (printers.find(p => p.id === remembered && p.online) || printers.find(p => p.is_default) || printers.find(p => p.online) || printers[0]).id;
+  }
+  const groups = {};
+  printers.forEach(p => (groups[p.connector.id] ||= { c: p.connector, list: [] }).list.push(p));
+  box.innerHTML = Object.values(groups).map(g => {
+    const anyOn = g.list.some(p => p.online);
+    return `<div class="loc-head"><span class="dot ${anyOn ? 'on' : ''}"></span>${esc(g.c.name)}${g.c.address ? ` <span style="font-weight:400">· ${esc(g.c.address)}</span>` : ''}${anyOn ? '' : ' <span class="badge">offline</span>'}</div>
+      <div class="printers">${g.list.map(p => `
+      <div class="pr ${p.id === selected ? 'sel' : ''} ${p.online ? '' : 'off'}" data-id="${p.id}">
+        <span class="dot ${esc(p.state)}"></span>
+        <div style="min-width:0;flex:1"><div class="nm">${esc(p.display_name)} ${p.is_default ? '<span class="badge acc">default</span>' : ''}</div>
+        <div class="sub">${esc([p.online ? p.state : 'offline', p.location].filter(Boolean).join(' · '))}${p.state_message ? ' — ' + esc(p.state_message) : ''}</div></div>
+      </div>`).join('')}</div>`;
+  }).join('');
+  box.querySelectorAll('.pr').forEach(el => el.onclick = () => {
+    selected = el.dataset.id; store.set('pr_last_printer', selected); loadPrinterOpts();
+    box.querySelectorAll('.pr').forEach(x => x.classList.toggle('sel', x === el)); updateBtn();
+  });
+  loadPrinterOpts(); updateBtn();
+}
+$('#setMyDefault').onclick = async () => { if (!selected) return; await post('/api/me/default-printer', { printer_id: selected }); toast('Default printer saved'); loadPrinters(); };
+const COMMON = new Set(['PageSize','PageRegion','Duplex','ColorModel','print-color-mode','sides','media','ImageableArea','PaperDimension']);
+function loadPrinterOpts() {
+  const p = printers.find(x => x.id === selected); if (!p) return;
+  const o = p.options || {};
+  const ms = $('#media'); const cur = ms.value;
+  ms.innerHTML = '<option value="">Printer default' + (o.PageSize?.default ? ' (' + esc(o.PageSize.default) + ')' : '') + '</option>' +
+    (o.PageSize?.choices || []).map(c => `<option ${c === cur ? 'selected' : ''}>${esc(c)}</option>`).join('');
+  $('#sides').disabled = o.Duplex ? o.Duplex.choices.length < 2 : false;
+  const adv = Object.entries(o).filter(([k]) => !COMMON.has(k));
+  $('#advWrap').classList.toggle('hide', !adv.length);
+  $('#adv').innerHTML = '<div class="row">' + adv.map(([k, v]) => `<div><label>${esc(v.label)}</label><select data-adv="${esc(k)}"><option value="">Default (${esc(v.default ?? '')})</option>${v.choices.map(c => `<option>${esc(c)}</option>`).join('')}</select></div>`).join('') + '</div>';
+}
+
+$('#printBtn').onclick = async () => {
+  const btn = $('#printBtn'); btn.disabled = true; btn.textContent = 'Sending…';
+  const advanced = {}; $$('[data-adv]').forEach(s => { if (s.value) advanced[s.dataset.adv] = s.value; });
+  const options = { copies: +$('#copies').value || 1, page_ranges: $('#pages').value.trim(), sides: $('#sides').value, color: $('#color').value,
+    media: $('#media').value, orientation: $('#orientation').value, fit_to_page: $('#fit').checked, advanced };
+  const fd = new FormData();
+  if (chosenFile) fd.append('file', chosenFile); else fd.append('pending_id', pendingId);
+  fd.append('printer_id', selected); fd.append('options', JSON.stringify(options));
+  try {
+    const job = await api('/api/jobs', { method: 'POST', body: fd });
+    toast(`Sent to ${job.printer_label} @ ${job.location_label}`);
+    chosenFile = null; pendingId = null; $('#file').value = '';
+    $('#dropText').innerHTML = EMPTY_DROP;
+    history.replaceState(null, '', '/');
+    jobScope = 'mine'; tab('jobs');
+  } catch (e) { toast(e.message, 5000); }
+  btn.textContent = 'Print'; updateBtn();
+};
+
+// ---------- jobs
+$$('#jobScope button').forEach(b => b.onclick = () => { jobScope = b.dataset.s; loadJobs(); });
+['#jobUser','#jobLoc'].forEach(s => $(s).onchange = () => loadJobs());
+async function fillFilters() {
+  if (!me.is_admin) return;
+  [usersCache, locsCache] = await Promise.all([api('/api/users'), api('/api/locations')]);
+  const u = $('#jobUser').value, l = $('#jobLoc').value;
+  $('#jobUser').innerHTML = '<option value="">All people</option>' + usersCache.map(x => `<option value="${x.id}">${esc(x.display_name)}</option>`).join('');
+  $('#jobLoc').innerHTML = '<option value="">All locations</option>' + locsCache.map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join('');
+  $('#jobUser').value = u; $('#jobLoc').value = l;
+}
+async function loadJobs() {
+  $$('#jobScope button').forEach(b => b.classList.toggle('on', b.dataset.s === jobScope));
+  $('#jobFilters').classList.toggle('hide', !(me.is_admin && jobScope === 'all'));
+  const qs = new URLSearchParams({ limit: 80, scope: jobScope });
+  if (me.is_admin && jobScope === 'all') { if ($('#jobUser').value) qs.set('user_id', $('#jobUser').value); }
+  if ($('#jobLoc').value && jobScope === 'all') qs.set('location_id', $('#jobLoc').value);
+  const jobs = await api('/api/jobs?' + qs);
+  const box = $('#jobs');
+  if (!jobs.length) { box.innerHTML = '<div class="muted">Nothing here yet.</div>'; return; }
+  const showUser = me.is_admin && jobScope === 'all';
+  box.innerHTML = jobs.map(j => {
+    const active = ['queued','dispatched','printing'].includes(j.state);
+    const label = j.cancel_requested && active ? 'canceling' : j.state;
+    const meta = [label, showUser ? (j.username || '—') : null, `${j.printer_label || '?'}${j.location_label ? ' @ ' + j.location_label : ''}`,
+      ago(j.created_at), j.pages ? j.pages + ' pg' : (j.options.copies > 1 ? '×' + j.options.copies : null)].filter(Boolean);
+    return `<div class="job"><span class="dot ${esc(j.state)}" style="margin-top:6px"></span>
+      <div style="min-width:0"><div class="t">${esc(j.title)}</div>
+      <div class="m">${meta.map(esc).join(' · ')}</div>
+      ${j.message ? `<div class="m">${esc(j.message)}</div>` : ''}</div>
+      <div class="acts">
+        ${active && !j.cancel_requested ? `<button class="btn small danger" data-cancel="${j.id}">Cancel</button>` : ''}
+        ${!active && j.file_available ? `<button class="btn small" data-reprint="${j.id}">Reprint</button><a class="btn small" href="/api/jobs/${j.id}/file" target="_blank">View</a>` : ''}
+        ${!active ? `<button class="btn small" data-del="${j.id}" title="Remove">✕</button>` : ''}
+      </div></div>`;
+  }).join('');
+  box.querySelectorAll('[data-cancel]').forEach(b => b.onclick = async () => { await api(`/api/jobs/${b.dataset.cancel}/cancel`, { method: 'POST' }); loadJobs(); });
+  box.querySelectorAll('[data-reprint]').forEach(b => b.onclick = async () => { try { await api(`/api/jobs/${b.dataset.reprint}/reprint`, { method: 'POST' }); toast('Reprinting'); loadJobs(); } catch (e) { toast(e.message); } });
+  box.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => { if (confirm('Remove this job from history?')) { await api(`/api/jobs/${b.dataset.del}`, { method: 'DELETE' }); loadJobs(); } });
+}
+
+// ---------- usage
+const isoDay = d => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+(() => { const d = new Date(); $('#uFrom').value = isoDay(new Date(d.getFullYear(), d.getMonth(), 1)); $('#uTo').value = isoDay(d); })();
+['#uFrom','#uTo'].forEach(s => $(s).onchange = () => loadUsage());
+$$('#uGroup button').forEach(b => b.onclick = () => { uGroup = b.dataset.g; loadUsage(); });
+async function loadUsage() {
+  $$('#uGroup button').forEach(b => b.classList.toggle('on', b.dataset.g === uGroup));
+  const qs = new URLSearchParams({ start: $('#uFrom').value, end: $('#uTo').value });
+  $('#uCsv').href = '/api/usage.csv?' + qs;
+  qs.set('group', uGroup);
+  const r = await api('/api/usage?' + qs);
+  const sum = k => r.rows.reduce((a, x) => a + (x[k] || 0), 0);
+  $('#uStats').innerHTML = `<div class="stat"><b>${sum('pages').toLocaleString()}</b><span>pages printed</span></div>
+    <div class="stat"><b>${sum('done').toLocaleString()}</b><span>jobs completed</span></div>
+    <div class="stat"><b>${sum('failed').toLocaleString()}</b><span>failed</span></div>`;
+  const head = { user: 'Person', location: 'Location', printer: 'Location / printer' }[uGroup];
+  $('#uTable').innerHTML = r.rows.length ? `<table><tr><th>${head}</th><th class="n">Pages</th><th class="n">Jobs</th><th class="n">Failed</th></tr>
+    ${r.rows.map(x => `<tr><td>${esc(x.k)}</td><td class="n">${(x.pages || 0).toLocaleString()}${x.uncounted ? '<span class="muted">+</span>' : ''}</td><td class="n">${x.jobs}</td><td class="n">${x.failed || 0}</td></tr>`).join('')}</table>`
+    : '<div class="muted">No jobs in this period.</div>';
+}
+
+// ---------- settings
+async function loadSettings() {
+  $('#whoami').innerHTML = `Signed in as <b>${esc(me.display_name)}</b> (${esc(me.username)}) · <span class="badge ${me.is_admin ? 'acc' : ''}">${esc(me.role)}</span>`;
+  const reqs = [api('/api/tokens' + (me.is_admin ? '?scope=all' : ''))];
+  if (me.is_admin) reqs.push(api('/api/locations'), api('/api/users'), api('/api/printers?include_hidden=true'));
+  const [toks, locs, users, prs] = await Promise.all(reqs);
+  renderTokens(toks);
+  if (me.is_admin) { locsCache = locs; usersCache = users; renderLocations(); renderUsers(); renderPrinterAdmin(prs); }
+}
+
+function userPicker(selectedIds, name) {
+  const members = usersCache.filter(u => u.role !== 'admin');
+  if (!members.length) return '<div class="muted">No members yet — add people below.</div>';
+  return `<div class="users-pick">${members.map(u => `<label class="check"><input type="checkbox" name="${name}" value="${u.id}" ${selectedIds.includes(u.id) ? 'checked' : ''}> ${esc(u.display_name)} <span class="muted">${esc(u.username)}</span></label>`).join('')}</div>`;
+}
+function locPicker(selectedIds, name) {
+  const restricted = locsCache.filter(l => l.restricted);
+  if (!restricted.length) return '<div class="muted">No restricted locations — everyone can use all of them.</div>';
+  return `<div class="users-pick">${restricted.map(l => `<label class="check"><input type="checkbox" name="${name}" value="${l.id}" ${selectedIds.includes(l.id) ? 'checked' : ''}> ${esc(l.name)}</label>`).join('')}</div>`;
+}
+const checked = (root, name) => [...root.querySelectorAll(`input[name="${name}"]:checked`)].map(i => i.value);
+
+function connectorSnippet(l) {
+  const dl = me.downloads_url, code = l.setup_code, token = l.token;
+  const block = (t, extra = '') => `<div style="display:flex;gap:8px;align-items:center;margin:6px 0"><div class="mono" style="flex:1">${esc(t)}</div>${copyBtn(t)}${extra}</div>`;
+  const tabs = {
+    windows: `<ol class="muted" style="padding-left:18px;margin:8px 0">
+        <li>On a PC at <b>${esc(l.name)}</b> that stays on, download <a href="${esc(dl)}/PrintRelay-Connector-Setup.exe">PrintRelay-Connector-Setup.exe</a> and run it.</li>
+        <li>Paste the setup code when asked. That's it — it lives in the system tray and starts with Windows.</li></ol>
+        <p class="muted">It shares the printers installed on that PC. Silent install for IT: <code>PrintRelay-Connector-Setup.exe /VERYSILENT /SETUPCODE=&lt;code&gt;</code></p>`,
+    mac: `<ol class="muted" style="padding-left:18px;margin:8px 0">
+        <li>Download the DMG for <a href="${esc(dl)}/PrintRelay-Connector-macOS-AppleSilicon.dmg">Apple Silicon (M1+)</a> or <a href="${esc(dl)}/PrintRelay-Connector-macOS-Intel.dmg">Intel</a>, and drag the app to Applications.</li>
+        <li>Open it and paste the setup code. It lives in the menu bar and starts at login.</li></ol>
+        <p class="muted">It shares the printers added in System Settings → Printers &amp; Scanners.</p>`,
+    linux: `<p class="muted" style="margin:8px 0">Debian / Ubuntu / Raspberry Pi OS — runs as a background service:</p>
+        <pre class="mono">curl -LO ${esc(dl)}/printrelay-connector_all.deb
+sudo apt install ./printrelay-connector_all.deb
+sudo printrelay-connector setup ${esc(code)}</pre>`,
+    docker: `<pre class="mono">docker run -d --name printrelay-connector --restart unless-stopped \\
+  -e SETUP_CODE=${esc(code)} \\
+  -e CUPS_SERVER=/run/cups/cups.sock -v /run/cups:/run/cups \\
+  ghcr.io/mstras/printrelay-connector:latest</pre>
+        <p class="muted">No CUPS on the host? Use <code>-e EMBEDDED_CUPS=true -e PRINTERS="Laser=ipp://192.168.1.50/ipp/print"</code> instead of the CUPS lines.</p>`,
+  };
+  const id = 'cs' + Math.random().toString(36).slice(2, 8);
+  setTimeout(() => {
+    const root = document.getElementById(id); if (!root) return;
+    const show = k => { root.querySelectorAll('[data-os]').forEach(b => b.classList.toggle('on', b.dataset.os === k)); root.querySelector('[data-body]').innerHTML = tabs[k]; };
+    root.querySelectorAll('[data-os]').forEach(b => b.onclick = () => show(b.dataset.os));
+    const ua = navigator.userAgent; show(/Mac/.test(ua) && !/iPhone|iPad/.test(ua) ? 'mac' : /Linux/.test(ua) && !/Android/.test(ua) ? 'linux' : 'windows');
+  });
+  return `<div id="${id}"><p class="muted">Setup code for <b>${esc(l.name)}</b> — copy it now, it won't be shown again (you can always generate a new one):</p>
+    ${block(code)}
+    <p class="muted" style="margin-top:14px">Install the connector on a computer at that location:</p>
+    <span class="seg"><button data-os="windows">Windows</button><button data-os="mac">Mac</button><button data-os="linux">Linux</button><button data-os="docker">Docker</button></span>
+    <div data-body></div></div>`;
+}
+
+function locForm(l) {
+  return `<div class="row"><div><label>Name</label><input data-f="name" value="${esc(l?.name || '')}" placeholder="e.g. Office, Mom's house, Apartment"></div>
+    <div><label>Address / note (optional)</label><input data-f="address" value="${esc(l?.address || '')}" placeholder="e.g. 123 Main St, 2nd floor"></div></div>
+    <label>Who can print here</label>
+    <label class="check"><input type="radio" name="acc-${l?.id || 'new'}" value="0" ${!l?.restricted ? 'checked' : ''}> Everyone with an account</label>
+    <label class="check"><input type="radio" name="acc-${l?.id || 'new'}" value="1" ${l?.restricted ? 'checked' : ''}> Only admins and the people below</label>
+    <div data-f="pick" class="${l?.restricted ? '' : 'hide'}">${userPicker(l?.users || [], 'lu-' + (l?.id || 'new'))}</div>`;
+}
+function wireLocForm(root, id) {
+  root.querySelectorAll(`input[name="acc-${id}"]`).forEach(r => r.onchange = () => root.querySelector('[data-f=pick]').classList.toggle('hide', r.value !== '1' || !r.checked));
+  return () => ({ name: root.querySelector('[data-f=name]').value, address: root.querySelector('[data-f=address]').value,
+    restricted: root.querySelector(`input[name="acc-${id}"]:checked`).value === '1', users: checked(root, 'lu-' + id) });
+}
+$('#newLocBtn').onclick = () => {
+  const p = $('#newLoc'); p.classList.toggle('hide');
+  p.innerHTML = locForm(null) + `<div class="btns"><button class="btn primary small" data-save>Create location</button><button class="btn small" data-cancel>Cancel</button></div>`;
+  const read = wireLocForm(p, 'new');
+  p.querySelector('[data-cancel]').onclick = () => p.classList.add('hide');
+  p.querySelector('[data-save]').onclick = async () => {
+    try { const l = await post('/api/locations', read()); p.innerHTML = `<h3>${esc(l.name)} created</h3>` + connectorSnippet(l) + `<div class="btns"><button class="btn small" onclick="this.closest('.panel').classList.add('hide')">Done</button></div>`; loadSettings(); }
+    catch (e) { toast(e.message); }
+  };
+};
+function renderLocations() {
+  $('#locations').innerHTML = locsCache.length ? locsCache.map(l => `<div class="item" data-loc="${l.id}">
+    <div class="item-row"><span class="dot ${l.online ? 'on' : ''}"></span>
+      <div class="grow"><div><b>${esc(l.name)}</b> ${l.restricted ? `<span class="badge">restricted · ${l.users.length}</span>` : '<span class="badge">everyone</span>'}</div>
+      <div class="muted">${l.online ? 'online' : 'offline'} · ${l.printers} printer(s)${l.address ? ' · ' + esc(l.address) : ''} · ${l.hostname ? esc(l.hostname) + ' · seen ' + ago(l.last_seen) : 'connector never connected'}</div></div>
+      <button class="btn small" data-edit>Edit</button></div>
+    <div class="panel hide" data-panel></div></div>`).join('') : '<div class="muted">No locations yet. Add one for each place that has printers.</div>';
+  $$('#locations [data-loc]').forEach(el => {
+    const l = locsCache.find(x => x.id === el.dataset.loc);
+    el.querySelector('[data-edit]').onclick = () => {
+      const p = el.querySelector('[data-panel]'); p.classList.toggle('hide');
+      p.innerHTML = locForm(l) + `<div class="btns"><button class="btn primary small" data-save>Save</button><button class="btn small" data-rot>New setup code</button><button class="btn small danger" data-del>Remove location</button></div><div data-out></div>`;
+      const read = wireLocForm(p, l.id);
+      p.querySelector('[data-save]').onclick = async () => { try { await post('/api/locations/' + l.id, read(), 'PATCH'); toast('Saved'); loadSettings(); } catch (e) { toast(e.message); } };
+      p.querySelector('[data-rot]').onclick = async () => { if (!confirm('Generate a new token? The current connector there will stop working until you update it.')) return; const r = await post('/api/locations/' + l.id, { rotate_token: true }, 'PATCH'); p.querySelector('[data-out]').innerHTML = connectorSnippet(r); };
+      p.querySelector('[data-del]').onclick = async () => { if (confirm(`Remove ${l.name} and its printers? Job history is kept.`)) { await api('/api/locations/' + l.id, { method: 'DELETE' }); loadSettings(); } };
+    };
+  });
+}
+
+function userForm(u) {
+  return `<div class="row">${u ? '' : `<div><label>Username</label><input data-f="username" autocapitalize="none" placeholder="e.g. jsmith or jane@company.com"></div>`}
+    <div><label>Display name</label><input data-f="display_name" value="${esc(u?.display_name || '')}" placeholder="Jane Smith"></div>
+    <div><label>Role</label><select data-f="role"><option value="member">Member</option><option value="admin" ${u?.role === 'admin' ? 'selected' : ''}>Admin</option></select></div>
+    ${u ? '' : `<div><label>Password</label><input data-f="password" type="text" placeholder="Leave blank to generate one"></div>`}</div>
+    <label>Restricted locations they can use</label>${locPicker(u?.locations || [], 'ul-' + (u?.id || 'new'))}`;
+}
+$('#newUserBtn').onclick = () => {
+  const p = $('#newUser'); p.classList.toggle('hide');
+  p.innerHTML = userForm(null) + `<div class="btns"><button class="btn primary small" data-save>Add person</button><button class="btn small" data-cancel>Cancel</button></div>`;
+  p.querySelector('[data-cancel]').onclick = () => p.classList.add('hide');
+  p.querySelector('[data-save]').onclick = async () => {
+    const f = k => p.querySelector(`[data-f=${k}]`).value;
+    try {
+      const u = await post('/api/users', { username: f('username'), display_name: f('display_name'), role: f('role'), password: f('password'), locations: checked(p, 'ul-new') });
+      p.innerHTML = `<h3>${esc(u.display_name)} added</h3><p class="muted">Send them the address <b>${esc(location.origin)}</b>, username <b>${esc(u.username)}</b>${u.generated_password ? ` and this temporary password (they can change it under Settings):</p><div style="display:flex;gap:8px;align-items:center"><div class="mono" style="flex:1">${esc(u.generated_password)}</div>${copyBtn(u.generated_password)}</div>` : ' and the password you set.</p>'}<div class="btns"><button class="btn small" onclick="this.closest('.panel').classList.add('hide')">Done</button></div>`;
+      loadSettings();
+    } catch (e) { toast(e.message); }
+  };
+};
+function renderUsers() {
+  $('#users').innerHTML = usersCache.map(u => `<div class="item" data-user="${u.id}">
+    <div class="item-row"><div class="grow"><div><b>${esc(u.display_name)}</b> <span class="muted">${esc(u.username)}</span> <span class="badge ${u.role === 'admin' ? 'acc' : ''}">${u.role}</span> ${u.active ? '' : '<span class="badge" style="color:var(--bad)">disabled</span>'}</div>
+      <div class="muted">last sign-in ${ago(u.last_login)}${u.role !== 'admin' && u.locations.length ? ' · ' + u.locations.map(id => esc(locsCache.find(l => l.id === id)?.name || '?')).join(', ') : ''}</div></div>
+      <button class="btn small" data-edit>Edit</button></div>
+    <div class="panel hide" data-panel></div></div>`).join('');
+  $$('#users [data-user]').forEach(el => {
+    const u = usersCache.find(x => x.id === el.dataset.user);
+    el.querySelector('[data-edit]').onclick = () => {
+      const p = el.querySelector('[data-panel]'); p.classList.toggle('hide');
+      const self = u.id === me.id;
+      p.innerHTML = userForm(u) + `<div class="btns"><button class="btn primary small" data-save>Save</button><button class="btn small" data-reset>Reset password</button>
+        ${self ? '' : `<button class="btn small" data-active>${u.active ? 'Disable' : 'Enable'}</button><button class="btn small danger" data-del>Delete</button>`}</div><div data-out></div>`;
+      p.querySelector('[data-save]').onclick = async () => {
+        try { await post('/api/users/' + u.id, { display_name: p.querySelector('[data-f=display_name]').value, role: p.querySelector('[data-f=role]').value, locations: checked(p, 'ul-' + u.id) }, 'PATCH'); toast('Saved'); loadSettings(); }
+        catch (e) { toast(e.message); }
+      };
+      p.querySelector('[data-reset]').onclick = async () => {
+        if (!confirm(`Reset ${u.display_name}'s password? They'll be signed out everywhere.`)) return;
+        const r = await post('/api/users/' + u.id, { reset_password: true }, 'PATCH');
+        p.querySelector('[data-out]').innerHTML = `<p class="muted">New temporary password:</p><div style="display:flex;gap:8px;align-items:center"><div class="mono" style="flex:1">${esc(r.generated_password)}</div>${copyBtn(r.generated_password)}</div>`;
+      };
+      p.querySelector('[data-active]')?.addEventListener('click', async () => { try { await post('/api/users/' + u.id, { active: !u.active }, 'PATCH'); loadSettings(); } catch (e) { toast(e.message); } });
+      p.querySelector('[data-del]')?.addEventListener('click', async () => { if (confirm(`Delete ${u.display_name}? Their job history stays in reports.`)) { await api('/api/users/' + u.id, { method: 'DELETE' }); loadSettings(); } });
+    };
+  });
+}
+
+function renderPrinterAdmin(prs) {
+  const groups = {};
+  prs.forEach(p => (groups[p.connector.id] ||= { c: p.connector, list: [] }).list.push(p));
+  $('#printerAdmin').innerHTML = prs.length ? Object.values(groups).map(g => `<div class="loc-head">${esc(g.c.name)}</div>` + g.list.map(p => `<div class="item-row" style="padding:6px 0"><span class="dot ${esc(p.state)}"></span>
+    <div class="grow"><input value="${esc(p.display_name)}" data-rename="${p.id}" style="padding:6px 8px"><div class="muted" style="margin-top:3px">${esc(p.name)}${p.hidden ? ' · hidden' : ''}</div></div>
+    <button class="btn small" data-default="${p.id}" ${p.is_default ? 'disabled' : ''}>${p.is_default ? 'Default' : 'Default for all'}</button>
+    <button class="btn small" data-hide="${p.id}" data-h="${p.hidden ? 0 : 1}">${p.hidden ? 'Show' : 'Hide'}</button></div>`).join('')).join('')
+    : '<div class="muted">Printers appear here once a location\'s connector reports them.</div>';
+  $$('[data-rename]').forEach(i => i.onchange = async () => { await post('/api/printers/' + i.dataset.rename, { display_name: i.value }, 'PATCH'); toast('Renamed'); });
+  $$('[data-default]').forEach(b => b.onclick = async () => { await post('/api/printers/' + b.dataset.default, { make_default: true }, 'PATCH'); loadSettings(); });
+  $$('[data-hide]').forEach(b => b.onclick = async () => { await post('/api/printers/' + b.dataset.hide, { hidden: b.dataset.h === '1' }, 'PATCH'); loadSettings(); });
+}
+
+function renderTokens(toks) {
+  $('#tokens').innerHTML = toks.length ? toks.map(t => `<div class="item-row" style="padding:8px 0;border-top:1px solid var(--line)"><div class="grow"><b>${esc(t.name)}</b>${t.username && t.username !== me.username ? ` <span class="muted">· ${esc(t.username)}</span>` : ''}<div class="muted">created ${ago(t.created_at)} · used ${ago(t.last_used)}</div></div>
+    <button class="btn small danger" data-deltok="${t.id}">Revoke</button></div>`).join('') : '<div class="muted">No API tokens.</div>';
+  $$('[data-deltok]').forEach(b => b.onclick = async () => { if (confirm('Revoke this token?')) { await api('/api/tokens/' + b.dataset.deltok, { method: 'DELETE' }); loadSettings(); } });
+}
+$('#addTok').onclick = async () => {
+  const t = await post('/api/tokens', { name: $('#tokName').value });
+  $('#tokName').value = '';
+  const box = $('#tokNew'); box.classList.remove('hide');
+  box.innerHTML = `<p class="muted">Copy it now, it won't be shown again:</p><div style="display:flex;gap:8px;align-items:center"><div class="mono" style="flex:1">${esc(t.token)}</div>${copyBtn(t.token)}</div>
+    <p class="muted" style="margin-top:10px">Test it (prints to your default printer; add <code>-F location=Office -F printer=Laser</code> to pick one):</p><pre class="mono">curl -H "Authorization: Bearer ${esc(t.token)}" \\
+  -F file=@document.pdf ${esc(location.origin)}/api/jobs</pre>`;
+  loadSettings();
+};
+$('#pwSave').onclick = async () => {
+  try { await post('/api/me/password', { current: $('#pwCur').value, new: $('#pwNew').value }); $('#pwCur').value = $('#pwNew').value = ''; toast('Password updated'); }
+  catch (e) { toast(e.message); }
+};
+$('#logout').onclick = async () => { await api('/api/logout', { method: 'POST' }); showLogin('Signed out.'); };
+
+// ---------- boot
+async function start() {
+  me = await api('/api/me');
+  $$('.admin').forEach(el => el.classList.toggle('hide', !me.is_admin));
+  $('#app').classList.remove('hide');
+  await fillFilters().catch(() => {});
+  const params = new URLSearchParams(location.search);
+  if (params.get('pending')) {
+    try { const p = await api('/api/pending/' + params.get('pending')); pendingId = params.get('pending'); setFile(null, p.filename); }
+    catch { toast('Shared file expired — share it again'); }
+  }
+  tab('print');
+  if (!window._poll) window._poll = setInterval(() => { if (!$('#tab-print').classList.contains('hide')) loadPrinters().catch(() => {}); }, 15000);
+}
+(async () => {
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+  try { await api('/api/me'); start(); } catch { showLogin(new URLSearchParams(location.search).get('shared') === 'lost' ? 'Sign in, then share the file again.' : undefined); }
+})();
+</script>
+</body>
+</html>

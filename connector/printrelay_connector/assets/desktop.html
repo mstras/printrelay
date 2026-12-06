@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PrintRelay</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--bg:#f4f6fa;--side:#eef1f7;--card:#fff;--fg:#0f172a;--mut:#64748b;--line:#e2e8f0;--acc:#3b6cf6;--acc2:#4f46e5;--ok:#16a34a;--warn:#d97706;--bad:#dc2626;--r:12px;--hover:#f1f5f9}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1117;--side:#12161e;--card:#171b24;--fg:#e6e9ef;--mut:#8b94a5;--line:#262c38;--acc:#5b8cff;--acc2:#7c6cff;--ok:#3fb950;--warn:#e3a33a;--bad:#f85149;--hover:#1d2230}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font:14px/1.45 "Segoe UI Variable Text","Segoe UI",-apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;-webkit-user-select:none;user-select:none}
+input,textarea,.sel{-webkit-user-select:text;user-select:text}
+a{color:var(--acc)}
+.app{display:grid;grid-template-columns:232px 1fr;height:100vh}
+aside{background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:18px 12px 12px}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px 16px;font-weight:700;font-size:16px;letter-spacing:-.01em}
+.brand img{width:30px;height:30px}
+.brand span b{background:linear-gradient(90deg,#3b82f6,#6366f1);-webkit-background-clip:text;background-clip:text;color:transparent}
+.conn{margin:0 4px 14px;padding:10px 12px;border-radius:10px;background:var(--card);border:1px solid var(--line);font-size:12.5px}
+.conn .l{display:flex;align-items:center;gap:7px;font-weight:600;font-size:13px}
+.conn .s{color:var(--mut);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+nav{display:flex;flex-direction:column;gap:2px}
+nav button{display:flex;align-items:center;gap:10px;border:0;background:none;color:var(--fg);font:inherit;padding:8px 10px;border-radius:8px;cursor:pointer;text-align:left}
+nav button svg{width:18px;height:18px;opacity:.75;flex:none}
+nav button:hover{background:var(--hover)}
+nav button.on{background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc);font-weight:600}
+nav button.on svg{opacity:1}
+nav .count{margin-left:auto;font-size:11px;background:var(--acc);color:#fff;border-radius:99px;padding:0 6px;font-weight:600}
+.spacer{flex:1}
+.acct{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:10px;cursor:pointer;border:1px solid transparent}
+.acct:hover{background:var(--hover)}
+.avatar{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#3b82f6,#6366f1);color:#fff;display:grid;place-items:center;font-weight:700;font-size:12px;flex:none}
+.acct .n{font-weight:600;font-size:13px}.acct .m{font-size:11.5px;color:var(--mut)}
+main{overflow:auto;padding:26px 30px 40px}
+.page{max-width:860px;margin:0 auto}
+h1{font-size:22px;letter-spacing:-.02em;margin:0 0 2px}
+.sub{color:var(--mut);margin:0 0 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;margin-bottom:16px}
+.card h2{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:0 0 12px;display:flex;align-items:center;gap:8px}
+.card h2 .sp{flex:1}
+.row{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0;padding-top:2px}
+.row .grow{flex:1;min-width:0}
+.row .t{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .d{font-size:12.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pic{width:38px;height:38px;border-radius:10px;background:color-mix(in srgb,var(--acc) 12%,transparent);display:grid;place-items:center;flex:none;color:var(--acc)}
+.pic svg{width:20px;height:20px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--mut);flex:none;display:inline-block}
+.dot.ok,.dot.idle,.dot.done{background:var(--ok)}.dot.printing,.dot.queued,.dot.dispatched,.dot.received{background:var(--warn)}.dot.stopped,.dot.failed,.dot.bad{background:var(--bad)}
+.pill{font-size:11.5px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--mut);white-space:nowrap}
+.pill.acc{color:var(--acc);border-color:color-mix(in srgb,var(--acc) 40%,transparent);background:color-mix(in srgb,var(--acc) 8%,transparent)}
+.pill.ok{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 40%,transparent)}
+.pill.bad{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 40%,transparent)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:7px 13px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
+.btn:hover{background:var(--hover)}
+.btn.primary{background:linear-gradient(135deg,var(--acc),var(--acc2));border-color:transparent;color:#fff;font-weight:600}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn.danger{color:var(--bad)}
+.btn.ghost{border-color:transparent;background:none}
+.btn.icon{padding:7px;color:var(--mut)}.btn.icon:hover{color:var(--fg)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.lg{padding:11px 18px;font-size:14px}
+input[type=text],input[type=password],input[type=number],select{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);font:inherit}
+input:focus,select:focus{outline:2px solid color-mix(in srgb,var(--acc) 45%,transparent);outline-offset:0;border-color:var(--acc)}
+label.f{display:block;font-size:12.5px;color:var(--mut);margin:12px 0 5px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.switch{position:relative;width:38px;height:22px;flex:none;cursor:pointer}
+.switch input{opacity:0;width:0;height:0}
+.switch i{position:absolute;inset:0;border-radius:99px;background:var(--line);transition:.18s}
+.switch i:before{content:"";position:absolute;width:16px;height:16px;left:3px;top:3px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:.18s}
+.switch input:checked+i{background:var(--acc)}
+.switch input:checked+i:before{transform:translateX(16px)}
+.hero{display:flex;align-items:center;gap:16px}
+.hero .big{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
+.hero .big.bad{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
+.hero .big.mut{background:var(--hover);color:var(--mut)}
+.hero .big svg{width:26px;height:26px}
+.hero .t{font-size:16px;font-weight:700}
+.loc{display:flex;align-items:center;gap:8px;font-weight:700;margin:18px 0 6px;font-size:13.5px}
+.loc:first-child{margin-top:0}
+.loc .a{font-weight:400;color:var(--mut);font-size:12.5px}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:28px 16px;text-align:center;color:var(--mut);cursor:pointer;transition:.15s}
+.drop:hover,.drop.over{border-color:var(--acc);color:var(--acc);background:color-mix(in srgb,var(--acc) 5%,transparent)}
+.drop b{color:var(--fg)}
+.drop svg{width:34px;height:34px;margin-bottom:6px;color:var(--acc)}
+.plist{display:grid;gap:6px;max-height:calc(100vh - 230px);overflow:auto}
+.popt{display:flex;align-items:center;gap:10px;padding:9px 11px;border:1px solid var(--line);border-radius:9px;cursor:pointer}
+.popt:hover{background:var(--hover)}
+.popt.sel{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc);background:color-mix(in srgb,var(--acc) 6%,transparent)}
+.popt.off{opacity:.55}
+.empty{color:var(--mut);text-align:center;padding:26px 10px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(12px);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:10px;opacity:0;transition:.2s;pointer-events:none;font-size:13.5px;z-index:9}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.hide{display:none!important}
+.setup{max-width:440px;margin:8vh auto 0;text-align:center}
+.setup img{width:76px;height:76px;margin-bottom:10px}
+.mono{font-family:ui-monospace,"Cascadia Mono",Menlo,monospace;font-size:12.5px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:none;color:var(--mut);padding:5px 11px;font:inherit;font-size:12.5px;cursor:pointer}
+.seg button.on{background:var(--acc);color:#fff}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:8px 14px;font-size:13.5px}
+.kv div:nth-child(odd){color:var(--mut)}
+.search{max-width:260px}
+</style>
+</head>
+<body>
+<div class="app hide" id="app">
+  <aside>
+    <div class="brand"><img src="/assets/logo.svg" alt=""><span>Print<b>Relay</b></span></div>
+    <div class="conn" id="conn"><div class="l"><span class="dot"></span><span>Starting…</span></div><div class="s"></div></div>
+    <nav id="nav">
+      <button data-p="computer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>This computer</button>
+      <button data-p="printers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg>My printers</button>
+      <button data-p="print"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg>Print a file</button>
+      <button data-p="jobs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Jobs<span class="count hide" id="jobCount"></span></button>
+      <button data-p="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button>
+    </nav>
+    <div class="spacer"></div>
+    <div class="acct" id="acct"></div>
+  </aside>
+  <main>
+    <!-- THIS COMPUTER -->
+    <section class="page" id="p-computer">
+      <h1>This computer</h1><p class="sub" id="hostSub"></p>
+      <div class="card"><div class="hero" id="hero"></div></div>
+      <div class="card">
+        <h2>Printers on this computer <span class="sp"></span><button class="btn ghost" id="rescan">↻ Refresh</button></h2>
+        <div id="localPrinters"></div>
+        <p class="sub" style="margin:10px 0 0;font-size:12.5px">Shared printers appear in PrintRelay under <b id="locName2">this location</b>. Turn one off to keep it private to this computer.</p>
+      </div>
+      <div class="card"><h2>Printed here recently</h2><div id="recent"></div></div>
+    </section>
+
+    <!-- MY PRINTERS (account) -->
+    <section class="page hide" id="p-printers">
+      <div style="display:flex;align-items:flex-end;gap:12px;margin-bottom:20px">
+        <div style="flex:1"><h1>My printers</h1><p class="sub" style="margin:0">Every printer you can use, at every location.</p></div>
+        <input type="text" class="search" id="psearch" placeholder="Search printers">
+        <button class="btn" id="prefresh">↻</button>
+      </div>
+      <div id="signin" class="card hide"></div>
+      <div id="acctPrinters"></div>
+    </section>
+
+    <!-- PRINT -->
+    <section class="page hide" id="p-print">
+      <h1>Print a file</h1><p class="sub">Send a document to any of your printers, wherever it is.</p>
+      <div id="printNeedsLogin" class="card hide"></div>
+      <div id="printForm" class="grid2" style="align-items:start">
+        <div>
+          <div class="card">
+            <div class="drop" id="drop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 18v-6M9 15l3-3 3 3"/></svg><div id="dropText"><b>Choose a file</b> or drop it here<br><span style="font-size:12.5px">PDF, images, text, Office documents</span></div></div>
+            <input type="file" id="file" class="hide">
+          </div>
+          <div class="card">
+            <h2>Options</h2>
+            <div class="grid2">
+              <div><label class="f" style="margin-top:0">Copies</label><input type="number" id="copies" min="1" max="99" value="1"></div>
+              <div><label class="f" style="margin-top:0">Pages</label><input type="text" id="pages" placeholder="All (e.g. 1-3,5)"></div>
+              <div><label class="f">Two-sided</label><select id="sides"><option value="">Printer default</option><option value="one-sided">Off</option><option value="two-sided-long-edge">Long edge</option><option value="two-sided-short-edge">Short edge</option></select></div>
+              <div><label class="f">Color</label><select id="color"><option value="">Printer default</option><option value="color">Color</option><option value="monochrome">Black &amp; white</option></select></div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Printer</h2>
+          <div class="plist" id="plist"></div>
+          <button class="btn primary lg" id="sendBtn" style="width:100%;margin-top:14px" disabled>Print</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- JOBS -->
+    <section class="page hide" id="p-jobs">
+      <div style="display:flex;align-items:flex-end;gap:12px;margin-bottom:20px">
+        <div style="flex:1"><h1>Jobs</h1><p class="sub" style="margin:0">Your recent print jobs across all locations.</p></div>
+        <span class="seg hide" id="jobScope"><button data-s="mine" class="on">Mine</button><button data-s="all">Everyone</button></span>
+      </div>
+      <div id="jobsNeedLogin" class="card hide"></div>
+      <div class="card" id="jobsCard"><div id="jobs"></div></div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section class="page hide" id="p-settings">
+      <h1>Settings</h1><p class="sub">How this computer connects to PrintRelay.</p>
+      <div class="card"><h2>Connection</h2><div class="kv" id="kv"></div>
+        <label class="f">Move this computer to another location — paste a new setup code</label>
+        <div style="display:flex;gap:8px"><input type="text" id="newCode" placeholder="PR1:…" class="mono"><button class="btn" id="applyCode">Connect</button></div>
+      </div>
+      <div class="card"><h2>Startup &amp; window</h2>
+        <div class="row"><div class="grow"><div class="t">Start PrintRelay when I sign in</div><div class="d">Runs quietly in the tray so jobs print even when this window is closed.</div></div><label class="switch"><input type="checkbox" id="loginItem"><i></i></label></div>
+        <div class="row"><div class="grow"><div class="t">Closing the window keeps PrintRelay running</div><div class="d">Use the tray icon to reopen it, or Quit below to stop sharing printers.</div></div></div>
+      </div>
+      <div class="card"><h2>Account</h2><div id="acctSettings"></div></div>
+      <div class="card"><h2>About</h2>
+        <div class="row"><div class="grow"><div class="t" id="ver"></div><div class="d mono sel" id="logPath"></div></div><button class="btn" id="openLog">Show log</button><button class="btn danger" id="quitBtn">Quit PrintRelay</button></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- FIRST RUN -->
+<div class="setup hide" id="setup">
+  <img src="/assets/logo.svg" alt="">
+  <h1>Connect this computer</h1>
+  <p class="sub">Paste the setup code for this location. Find it in PrintRelay → Settings → Locations (add the location, or use “New setup code”).</p>
+  <input type="text" id="setupCode" class="mono" placeholder="PR1:…" style="text-align:center">
+  <button class="btn primary lg" id="setupBtn" style="width:100%;margin-top:12px">Connect</button>
+  <p class="sub" id="setupErr" style="color:var(--bad);margin-top:10px"></p>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ago = t => { if (!t) return ''; const s = Date.now()/1000 - t; if (s < 60) return 'just now'; if (s < 3600) return Math.floor(s/60)+'m ago'; if (s < 86400) return Math.floor(s/3600)+'h ago'; return new Date(t*1000).toLocaleDateString(); };
+const ICON = {
+  star: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/></svg>',
+  edit: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>',
+  eye: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+  eyeOff: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.6 5.1A10.9 10.9 0 0 1 12 5c6.5 0 10 7 10 7a18 18 0 0 1-3.2 4.2M6.6 6.6A17.6 17.6 0 0 0 2 12s3.5 7 10 7a10.6 10.6 0 0 0 5.4-1.6"/><path d="M14.1 14.1a3 3 0 0 1-4.2-4.2M3 3l18 18"/></svg>',
+};
+const PRINTER_ICO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg>';
+let S = null, me = null, page = 'computer', acctPrinters = [], selPrinter = null, chosen = null, jobScope = 'mine', timers = {};
+
+function toast(m, ms = 2600) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), ms); }
+async function call(path, opts = {}) {
+  const r = await fetch(path, { credentials: 'same-origin', ...opts,
+    headers: opts.body && !(opts.body instanceof FormData) ? { 'Content-Type': 'application/json' } : undefined });
+  const ct = r.headers.get('content-type') || '';
+  const data = ct.includes('json') ? await r.json() : null;
+  if (!r.ok) { const e = new Error(data?.error || `HTTP ${r.status}`); e.status = r.status; throw e; }
+  return data;
+}
+const post = (p, b, m = 'POST') => call(p, { method: m, body: JSON.stringify(b || {}) });
+const acct = (p, opts) => call('/account/api/' + p, opts);
+
+// ---------- navigation
+$$('#nav button').forEach(b => b.onclick = () => go(b.dataset.p));
+function go(p) {
+  page = p || 'computer';
+  $$('#nav button').forEach(b => b.classList.toggle('on', b.dataset.p === page));
+  $$('.page').forEach(s => s.classList.toggle('hide', s.id !== 'p-' + page));
+  Object.values(timers).forEach(clearInterval); timers = {};
+  if (page === 'printers') loadAcctPrinters();
+  if (page === 'print') loadPrintPage();
+  if (page === 'jobs') { loadJobs(); timers.j = setInterval(loadJobs, 3000); }
+  if (page === 'settings') renderSettings();
+  document.querySelector('main').scrollTop = 0;
+}
+window.go = go;   // called by the window process (tray → "Open … page")
+
+// ---------- local status
+async function refresh() {
+  S = await call('/local/status');
+  $('#setup').classList.toggle('hide', S.configured);
+  $('#app').classList.toggle('hide', !S.configured);
+  if (!S.configured) return;
+  const cls = S.connected ? 'ok' : S.error ? 'bad' : '';
+  $('#conn').innerHTML = `<div class="l"><span class="dot ${cls}"></span><span>${esc(S.connected ? (S.location || 'Connected') : S.error ? 'Not connected' : 'Connecting…')}</span></div><div class="s">${esc(S.connected ? new URL(S.server_url).host : (S.error || S.server_url))}</div>`;
+  renderAcctChip();
+  if (page === 'computer') renderComputer();
+}
+function renderAcctChip() {
+  const a = S.account;
+  $('#acct').innerHTML = a.signed_in
+    ? `<div class="avatar">${esc((a.user || '?').trim().split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase())}</div><div style="min-width:0"><div class="n">${esc(a.user)}</div><div class="m">${esc(me?.role === 'admin' ? 'Admin' : 'Signed in')}</div></div>`
+    : `<div class="avatar" style="background:var(--line);color:var(--mut)">?</div><div><div class="n">Sign in</div><div class="m">to see all your printers</div></div>`;
+  $('#acct').onclick = () => go(a.signed_in ? 'settings' : 'printers');
+}
+function renderComputer() {
+  $('#hostSub').textContent = `${S.hostname} · shares its printers with PrintRelay`;
+  $('#locName2').textContent = S.location || 'this location';
+  const ok = S.connected, bad = !ok && S.error;
+  $('#hero').innerHTML = `<div class="big ${ok ? '' : bad ? 'bad' : 'mut'}">${ok
+      ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>'
+      : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 8v5M12 16.5v.5"/><circle cx="12" cy="12" r="9"/></svg>'}</div>
+    <div style="flex:1;min-width:0"><div class="t">${ok ? `Connected as <span style="color:var(--acc)">${esc(S.location)}</span>` : bad ? 'Not connected' : 'Connecting…'}</div>
+    <div class="d" style="color:var(--mut)">${esc(ok ? `${S.printers.filter(p => p.shared).length} of ${S.printers.length} printers shared · ${S.server_url}` : (S.error || S.server_url))}</div></div>
+    <button class="btn" onclick="post('/local/open-web')">Open web app ↗</button>`;
+  const lp = $('#localPrinters');
+  if (!S.printers.length) lp.innerHTML = `<div class="empty">No printers found on this computer.<br>${S.platform === 'win32' ? 'Add one in Windows Settings → Printers &amp; scanners.' : 'Add one in System Settings → Printers &amp; Scanners.'}</div>`;
+  else lp.innerHTML = S.printers.map(p => `<div class="row">
+      <div class="pic">${PRINTER_ICO}</div>
+      <div class="grow"><div class="t">${esc(p.description || p.name)} ${p.is_default ? '<span class="pill">default here</span>' : ''}</div>
+      <div class="d"><span class="dot ${esc(p.state)}"></span> ${esc(p.state)}${p.state_message ? ' — ' + esc(p.state_message) : ''}${p.location ? ' · ' + esc(p.location) : ''}</div></div>
+      <span class="pill ${p.shared ? 'acc' : ''}">${p.shared ? 'Shared' : 'Private'}</span>
+      <label class="switch" title="Share with PrintRelay"><input type="checkbox" data-share="${esc(p.name)}" ${p.shared ? 'checked' : ''}><i></i></label></div>`).join('');
+  lp.querySelectorAll('[data-share]').forEach(cb => cb.onchange = async () => {
+    try { S = await post('/local/share', { name: cb.dataset.share, shared: cb.checked }); toast(cb.checked ? 'Shared with PrintRelay' : 'Now private to this computer'); renderComputer(); }
+    catch (e) { toast(e.message); cb.checked = !cb.checked; }
+  });
+  $('#recent').innerHTML = S.recent.length ? S.recent.slice(0, 8).map(j => `<div class="row"><span class="dot ${esc(j.state)}"></span>
+      <div class="grow"><div class="t">${esc(j.title)}</div><div class="d">${esc(j.printer)} · ${ago(j.created)}${j.message ? ' · ' + esc(j.message) : ''}</div></div>
+      <span class="pill ${j.state === 'done' ? 'ok' : j.state === 'failed' ? 'bad' : ''}">${esc(j.state)}</span></div>`).join('')
+    : '<div class="empty">Nothing yet. Jobs sent to this computer’s printers show up here.</div>';
+}
+$('#rescan').onclick = async () => { await post('/local/refresh'); toast('Checking printers…'); setTimeout(refresh, 1500); };
+
+// ---------- account
+function signinCard(target, why) {
+  target.classList.remove('hide');
+  target.innerHTML = `<div style="display:flex;gap:18px;align-items:flex-start">
+    <div class="pic" style="width:46px;height:46px">${PRINTER_ICO}</div>
+    <div style="flex:1"><div style="font-weight:700;font-size:15px">Sign in to PrintRelay</div>
+    <div class="sub" style="margin:2px 0 6px">${esc(why)} <span class="mono">${esc(S.server_url)}</span></div>
+    <div class="grid2"><div><label class="f">Username</label><input type="text" data-u autocomplete="username"></div>
+    <div><label class="f">Password</label><input type="password" data-pw autocomplete="current-password"></div></div>
+    <div style="margin-top:12px;display:flex;gap:8px;align-items:center"><button class="btn primary" data-go>Sign in</button><span class="sub" data-err style="margin:0;color:var(--bad)"></span></div></div></div>`;
+  const doIt = async () => {
+    try { const r = await post('/account/login', { username: target.querySelector('[data-u]').value, password: target.querySelector('[data-pw]').value }); me = r.me; await refresh(); toast(`Signed in as ${me.display_name || me.username}`); go(page); }
+    catch (e) { target.querySelector('[data-err]').textContent = e.message; }
+  };
+  target.querySelector('[data-go]').onclick = doIt;
+  target.querySelectorAll('input').forEach(i => i.onkeydown = e => e.key === 'Enter' && doIt());
+}
+async function ensureMe() {
+  if (!S.account.signed_in) { me = null; return false; }
+  if (!me) { try { me = await acct('me'); renderAcctChip(); } catch (e) { if (e.status === 401) { await refresh(); return false; } throw e; } }
+  return true;
+}
+async function loadAcctPrinters() {
+  if (!(await ensureMe())) { signinCard($('#signin'), 'See and manage every printer on your account from'); $('#acctPrinters').innerHTML = ''; return; }
+  $('#signin').classList.add('hide');
+  acctPrinters = (await acct('printers' + (me.is_admin ? '?include_hidden=true' : ''))).filter(p => p.present !== false);
+  renderAcctPrinters();
+}
+$('#psearch').oninput = () => renderAcctPrinters();
+$('#prefresh').onclick = () => loadAcctPrinters();
+function renderAcctPrinters() {
+  const q = $('#psearch').value.trim().toLowerCase();
+  const list = acctPrinters.filter(p => !q || (p.display_name + ' ' + p.connector.name + ' ' + (p.location || '')).toLowerCase().includes(q));
+  if (!list.length) { $('#acctPrinters').innerHTML = `<div class="card"><div class="empty">${acctPrinters.length ? 'No printers match.' : 'No printers are shared with you yet.'}</div></div>`; return; }
+  const groups = {};
+  list.forEach(p => (groups[p.connector.id] ||= { c: p.connector, l: [] }).l.push(p));
+  $('#acctPrinters').innerHTML = Object.values(groups).map(g => {
+    const on = g.l.some(p => p.online);
+    return `<div class="card"><div class="loc"><span class="dot ${on ? 'ok' : ''}"></span>${esc(g.c.name)} ${g.c.address ? `<span class="a">${esc(g.c.address)}</span>` : ''} ${on ? '' : '<span class="pill">offline</span>'}${g.c.id === (acctPrinters.find(x => x.connector.name === S.location)?.connector.id) ? '<span class="pill acc">this computer</span>' : ''}</div>
+      ${g.l.map(p => `<div class="row" data-pid="${p.id}">
+        <div class="pic">${PRINTER_ICO}</div>
+        <div class="grow"><div class="t"><span data-name>${esc(p.display_name)}</span> ${p.is_default ? '<span class="pill acc">my default</span>' : ''} ${p.hidden ? '<span class="pill">hidden</span>' : ''}</div>
+        <div class="d"><span class="dot ${esc(p.state)}"></span> ${esc(p.online ? p.state : 'offline')}${p.state_message ? ' — ' + esc(p.state_message) : ''}${p.location ? ' · ' + esc(p.location) : ''}</div></div>
+        <button class="btn" data-act="print">Print…</button>
+        <button class="btn ghost icon" data-act="default" title="Make my default" ${p.is_default ? 'disabled style="color:var(--acc)"' : ''}>${ICON.star}</button>
+        ${me.is_admin ? `<button class="btn ghost icon" data-act="rename" title="Rename for everyone">${ICON.edit}</button><button class="btn ghost icon" data-act="hide" title="${p.hidden ? 'Show to everyone' : 'Hide from everyone'}">${p.hidden ? ICON.eyeOff : ICON.eye}</button>` : ''}
+      </div>`).join('')}</div>`;
+  }).join('');
+  $$('#acctPrinters [data-act]').forEach(b => b.onclick = async () => {
+    const row = b.closest('[data-pid]'), id = row.dataset.pid, p = acctPrinters.find(x => x.id === id);
+    try {
+      if (b.dataset.act === 'print') { selPrinter = id; go('print'); return; }
+      if (b.dataset.act === 'default') { await acct('me/default-printer', { method: 'POST', body: JSON.stringify({ printer_id: id }) }); toast('Default printer saved'); }
+      if (b.dataset.act === 'rename') {
+        const span = row.querySelector('[data-name]');
+        span.innerHTML = `<input type="text" value="${esc(p.display_name)}" style="padding:4px 8px;width:260px">`;
+        const inp = span.querySelector('input'); inp.focus(); inp.select();
+        inp.onkeydown = async e => {
+          if (e.key === 'Escape') return renderAcctPrinters();
+          if (e.key !== 'Enter' || !inp.value.trim()) return;
+          try { await acct('printers/' + id, { method: 'PATCH', body: JSON.stringify({ display_name: inp.value.trim() }) }); toast('Renamed for everyone'); } catch (err) { toast(err.message); }
+          loadAcctPrinters();
+        };
+        inp.onblur = () => setTimeout(renderAcctPrinters, 150);
+        return;
+      }
+      if (b.dataset.act === 'hide') { await acct('printers/' + id, { method: 'PATCH', body: JSON.stringify({ hidden: !p.hidden }) }); toast(p.hidden ? 'Visible to everyone' : 'Hidden from members'); }
+      loadAcctPrinters();
+    } catch (e) { toast(e.message); }
+  });
+}
+
+// ---------- print
+const drop = $('#drop');
+drop.onclick = () => $('#file').click();
+$('#file').onchange = e => pick(e.target.files[0]);
+['dragenter','dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave','drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', e => e.dataTransfer.files[0] && pick(e.dataTransfer.files[0]));
+function pick(f) {
+  chosen = f || null;
+  $('#dropText').innerHTML = f ? `<b>${esc(f.name)}</b><br><span style="font-size:12.5px">${(f.size/1048576).toFixed(f.size > 1048576 ? 1 : 2)} MB · click to change</span>` : '<b>Choose a file</b> or drop it here';
+  updSend();
+}
+function updSend() { $('#sendBtn').disabled = !chosen || !selPrinter; }
+async function loadPrintPage() {
+  if (!(await ensureMe())) { $('#printForm').classList.add('hide'); signinCard($('#printNeedsLogin'), 'Print to any of your printers from'); return; }
+  $('#printNeedsLogin').classList.add('hide'); $('#printForm').classList.remove('hide');
+  acctPrinters = await acct('printers');
+  if (!selPrinter || !acctPrinters.find(p => p.id === selPrinter)) selPrinter = (acctPrinters.find(p => p.is_default) || acctPrinters.find(p => p.online) || acctPrinters[0])?.id;
+  const groups = {};
+  acctPrinters.forEach(p => (groups[p.connector.id] ||= { c: p.connector, l: [] }).l.push(p));
+  $('#plist').innerHTML = acctPrinters.length ? Object.values(groups).map(g => `<div class="loc" style="margin:10px 0 2px;font-size:12.5px;color:var(--mut)">${esc(g.c.name)}</div>` +
+    g.l.map(p => `<div class="popt ${p.id === selPrinter ? 'sel' : ''} ${p.online ? '' : 'off'}" data-id="${p.id}"><span class="dot ${esc(p.state)}"></span><div class="grow" style="flex:1;min-width:0"><div style="font-weight:600">${esc(p.display_name)}</div><div style="font-size:12px;color:var(--mut)">${esc(p.online ? p.state : 'offline')}</div></div>${p.is_default ? '<span class="pill acc">default</span>' : ''}</div>`).join('')).join('')
+    : '<div class="empty">No printers available.</div>';
+  $$('#plist .popt').forEach(el => el.onclick = () => { selPrinter = el.dataset.id; $$('#plist .popt').forEach(x => x.classList.toggle('sel', x === el)); updSend(); });
+  updSend();
+}
+$('#sendBtn').onclick = async () => {
+  const b = $('#sendBtn'); b.disabled = true; b.textContent = 'Sending…';
+  const fd = new FormData();
+  fd.append('file', chosen); fd.append('printer_id', selPrinter);
+  fd.append('options', JSON.stringify({ copies: +$('#copies').value || 1, page_ranges: $('#pages').value.trim(), sides: $('#sides').value, color: $('#color').value }));
+  try { const j = await acct('jobs', { method: 'POST', body: fd }); toast(`Sent to ${j.printer_label} @ ${j.location_label}`); pick(null); $('#file').value = ''; go('jobs'); }
+  catch (e) { toast(e.message, 5000); }
+  b.textContent = 'Print'; updSend();
+};
+
+// ---------- jobs
+$$('#jobScope button').forEach(b => b.onclick = () => { jobScope = b.dataset.s; $$('#jobScope button').forEach(x => x.classList.toggle('on', x === b)); loadJobs(); });
+async function loadJobs() {
+  if (!(await ensureMe())) { $('#jobsCard').classList.add('hide'); signinCard($('#jobsNeedLogin'), 'See your print jobs from'); return; }
+  $('#jobsNeedLogin').classList.add('hide'); $('#jobsCard').classList.remove('hide');
+  $('#jobScope').classList.toggle('hide', !me.is_admin);
+  const jobs = await acct('jobs?limit=60&scope=' + jobScope);
+  const active = jobs.filter(j => ['queued','dispatched','printing'].includes(j.state)).length;
+  $('#jobCount').textContent = active; $('#jobCount').classList.toggle('hide', !active);
+  $('#jobs').innerHTML = jobs.length ? jobs.map(j => {
+    const live = ['queued','dispatched','printing'].includes(j.state);
+    return `<div class="row"><span class="dot ${esc(j.state)}"></span>
+      <div class="grow"><div class="t">${esc(j.title)}</div><div class="d">${[jobScope === 'all' ? j.username : null, `${j.printer_label} @ ${j.location_label || '?'}`, ago(j.created_at), j.pages ? j.pages + (j.pages === 1 ? ' page' : ' pages') : null, j.message].filter(Boolean).map(esc).join(' · ')}</div></div>
+      <span class="pill ${j.state === 'done' ? 'ok' : j.state === 'failed' ? 'bad' : live ? 'acc' : ''}">${j.cancel_requested && live ? 'canceling' : esc(j.state)}</span>
+      ${live && !j.cancel_requested ? `<button class="btn danger" data-cancel="${j.id}">Cancel</button>` : ''}
+      ${!live && j.file_available ? `<button class="btn" data-reprint="${j.id}">Reprint</button>` : ''}</div>`;
+  }).join('') : '<div class="empty">No print jobs yet.</div>';
+  $$('[data-cancel]').forEach(b => b.onclick = async () => { await acct(`jobs/${b.dataset.cancel}/cancel`, { method: 'POST' }); loadJobs(); });
+  $$('[data-reprint]').forEach(b => b.onclick = async () => { try { await acct(`jobs/${b.dataset.reprint}/reprint`, { method: 'POST' }); toast('Reprinting'); loadJobs(); } catch (e) { toast(e.message); } });
+}
+
+// ---------- settings
+function renderSettings() {
+  $('#kv').innerHTML = `<div>Location</div><div><b>${esc(S.location || '—')}</b></div><div>Server</div><div class="mono sel">${esc(S.server_url)}</div>
+    <div>Status</div><div>${esc(S.summary)}</div><div>Printing via</div><div>${S.backend === 'windows' ? 'Windows print spooler' : 'CUPS'}</div>`;
+  $('#loginItem').checked = S.login_item;
+  $('#acctSettings').innerHTML = S.account.signed_in
+    ? `<div class="row"><div class="avatar">${esc((S.account.user || '?')[0].toUpperCase())}</div><div class="grow"><div class="t">${esc(S.account.user)}</div><div class="d">This computer has its own token. You can also revoke it in the web app under Settings → API tokens.</div></div><button class="btn" id="signOut">Sign out</button></div>`
+    : `<div class="row"><div class="grow"><div class="t">Not signed in</div><div class="d">Sharing printers works without an account. Sign in to print and manage your printers from here.</div></div><button class="btn primary" onclick="go('printers')">Sign in</button></div>`;
+  $('#signOut')?.addEventListener('click', async () => { await post('/account/logout'); me = null; await refresh(); renderSettings(); toast('Signed out'); });
+  $('#ver').textContent = `PrintRelay Connector ${S.version}`;
+  $('#logPath').textContent = S.log_path;
+}
+$('#loginItem').onchange = async e => { S = await post('/local/login-item', { enabled: e.target.checked }); toast(S.login_item ? 'Starts when you sign in' : 'Won’t start automatically'); };
+$('#applyCode').onclick = async () => { try { S = await post('/local/setup', { code: $('#newCode').value }); $('#newCode').value = ''; toast('Connected with the new code'); setTimeout(() => { refresh(); renderSettings(); }, 1500); } catch (e) { toast(e.message, 4000); } };
+$('#openLog').onclick = () => post('/local/open-log');
+$('#quitBtn').onclick = async () => { if (confirm('Quit PrintRelay? Printers on this computer stop receiving jobs until it starts again.')) await post('/local/quit'); };
+
+// ---------- first run
+$('#setupBtn').onclick = async () => {
+  try { await post('/local/setup', { code: $('#setupCode').value }); $('#setupErr').textContent = ''; await refresh(); go('computer'); }
+  catch (e) { $('#setupErr').textContent = e.message; }
+};
+$('#setupCode').onkeydown = e => e.key === 'Enter' && $('#setupBtn').click();
+
+// ---------- boot
+(async () => {
+  await refresh();
+  if (S.configured && S.account.signed_in) ensureMe().catch(() => {});
+  const want = new URLSearchParams(location.search).get('page');
+  go(want || 'computer');
+  history.replaceState(null, '', '/');
+  setInterval(() => refresh().catch(() => {}), 3000);
+})();
+</script>
+</body>
+</html>

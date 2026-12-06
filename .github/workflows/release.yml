@@ -1,0 +1,101 @@
+name: Connector installers
+
+# Tag a release (git tag v2.0.0 && git push --tags) to build:
+#   PrintRelay-Connector-Setup.exe               Windows 10/11 x64
+#   PrintRelay-Connector-macOS-AppleSilicon.dmg  macOS (M1 and newer)
+#   PrintRelay-Connector-macOS-Intel.dmg         macOS (Intel)
+#   printrelay-connector_<ver>_all.deb           Debian / Ubuntu / Raspberry Pi OS
+# and attach them to a GitHub release. The web UI links to …/releases/latest/download/<file>.
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  SUMATRA_VERSION: "3.6.1"
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Install Inno Setup
+        run: choco install innosetup -y --no-progress
+      - name: Build installer
+        shell: pwsh
+        run: ./connector/packaging/windows/build.ps1 -Version "${{ github.ref_type == 'tag' && github.ref_name || '0.0.0' }}" -SumatraVersion $env:SUMATRA_VERSION
+      - uses: actions/upload-artifact@v4
+        with: { name: windows, path: connector/dist/PrintRelay-Connector-Setup.exe }
+
+  macos:
+    strategy:
+      matrix:
+        include:
+          - runner: macos-15
+            label: AppleSilicon
+          - runner: macos-15-intel
+            label: Intel
+    runs-on: ${{ matrix.runner }}
+    env:
+      HAS_CERT: ${{ secrets.MACOS_CERT_P12 != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Import signing certificate (optional)
+        if: env.HAS_CERT == 'true'
+        env:
+          MACOS_CERT_P12: ${{ secrets.MACOS_CERT_P12 }}
+          MACOS_CERT_PASSWORD: ${{ secrets.MACOS_CERT_PASSWORD }}
+        run: |
+          echo "$MACOS_CERT_P12" | base64 --decode > cert.p12
+          security create-keychain -p ci build.keychain
+          security default-keychain -s build.keychain
+          security unlock-keychain -p ci build.keychain
+          security import cert.p12 -k build.keychain -P "$MACOS_CERT_PASSWORD" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple: -s -k ci build.keychain
+          rm cert.p12
+      - name: Build app + DMG
+        env:
+          MACOS_SIGN_IDENTITY: ${{ secrets.MACOS_SIGN_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_APP_PASSWORD: ${{ secrets.APPLE_APP_PASSWORD }}
+        run: |
+          V="${GITHUB_REF_NAME#v}"; [[ "$GITHUB_REF_TYPE" == "tag" ]] || V="0.0.0-dev"
+          ./connector/packaging/macos/build.sh "$V" "${{ matrix.label }}"
+      - uses: actions/upload-artifact@v4
+        with: { name: "macos-${{ matrix.label }}", path: "connector/dist/*.dmg" }
+
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test
+        run: |
+          pip install pytest requests
+          cd connector && python -m pytest -q tests/
+      - name: Build .deb
+        run: |
+          V="${GITHUB_REF_NAME#v}"; [[ "$GITHUB_REF_TYPE" == "tag" ]] || V="0.0.0~dev"
+          ./connector/packaging/linux/build-deb.sh "$V"
+      - uses: actions/upload-artifact@v4
+        with: { name: linux, path: "connector/dist/*.deb" }
+
+  release:
+    needs: [windows, macos, linux]
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: out, merge-multiple: true }
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: out/*
+          generate_release_notes: true

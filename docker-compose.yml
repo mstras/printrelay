@@ -1,0 +1,46 @@
+# PrintRelay — server + (optional) Office-doc converter + a connector on the same box.
+# If your printers live elsewhere, drop the connector service here and run
+# docker-compose.connector.yml on the machine next to them instead.
+
+services:
+  printrelay:
+    image: ghcr.io/mstras/printrelay-server:latest
+    # build: ./server
+    container_name: printrelay
+    restart: unless-stopped
+    ports:
+      - "8631:8631"
+    environment:
+      ADMIN_USERNAME: ${PRINTRELAY_ADMIN:-admin}      # first admin account, created on first start
+      ADMIN_PASSWORD: ${PRINTRELAY_PASSWORD:?set PRINTRELAY_PASSWORD in .env}
+      GOTENBERG_URL: http://printrelay-gotenberg:3000   # remove to disable Office/HTML conversion
+      MAX_UPLOAD_MB: 50
+      FILE_RETENTION_HOURS: 24     # keep files this long after a job finishes (for Reprint)
+      JOB_RETENTION_DAYS: 365      # job records (for usage reports); files are dropped much sooner
+      TZ: America/New_York
+    volumes:
+      - /mnt/two/Containers/printrelay/data:/data
+
+  # Optional: converts .docx/.xlsx/.pptx/.odt/.rtf/.html to PDF before printing.
+  printrelay-gotenberg:
+    image: gotenberg/gotenberg:8
+    container_name: printrelay-gotenberg
+    restart: unless-stopped
+
+  # Connector for the printers at THIS location (homeserv's own CUPS).
+  # Create the token in the web UI: Settings → Locations → Add location.
+  # Every other location (office, Mom's house…) runs docker-compose.connector.yml with its own token.
+  printrelay-connector:
+    image: ghcr.io/mstras/printrelay-connector:latest
+    # build: ./connector
+    container_name: printrelay-connector
+    restart: unless-stopped
+    depends_on: [printrelay]
+    environment:
+      SERVER_URL: http://printrelay:8631
+      SETUP_CODE: ${PRINTRELAY_SETUP_CODE:-}
+      CUPS_SERVER: /run/cups/cups.sock
+      # INCLUDE_PRINTERS: Brother_HL_L2350DW
+      # EXCLUDE_PRINTERS: PDF
+    volumes:
+      - /run/cups:/run/cups
