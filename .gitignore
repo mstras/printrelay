@@ -1,7 +1,8 @@
 .env
 __pycache__/
 *.pyc
-data/
+/data/
+server/data/
 dist/
 build/
 *.spec

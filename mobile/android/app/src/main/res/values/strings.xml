@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PrintRelay</string>
+    <string name="share_label">PrintRelay</string>
+    <string name="print_service_label">PrintRelay</string>
+</resources>
