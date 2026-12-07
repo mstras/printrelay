@@ -1,28 +1,38 @@
-**PrintRelay is a self-hosted replacement for Google Cloud Print.** The server runs in Docker. You install a small connector at each location, and then you can print to any of your printers from a phone, a laptop or a script, wherever you are. Connectors only make outbound connections, so there's nothing to port-forward.
+**PrintRelay 1.1 adds iPhone and Android apps.** You can now print to any of your printers, at any location, straight from your phone's share sheet. On Android, your printers also appear in every app's own Print menu.
 
-## What's in 1.0.0
+## What's new in 1.1.0
 
-**Printing from anywhere**
-- Web app, installable on phones as a PWA: upload or paste a file, pick a printer, choose copies, pages, two-sided, color, paper size, orientation and fit-to-page, plus each printer's own driver options
-- Android share sheet, an iPhone Shortcut recipe, and a REST API with per-person API tokens
-- Office files (.docx, .xlsx, .pptx…) print through an optional Gotenberg sidecar
-- Live job status with cancel (it reaches the printer in about 2 seconds), reprint and view
+### 📱 iPhone and iPad app (iOS 17+)
+- **Share sheet:** tap Share → **PrintRelay** in Files, Photos, Mail, Safari, Office apps or anywhere else. Pick a printer and print without opening the app
+- **Shortcuts:** a new **Print with PrintRelay** action takes one or more files, a printer (searchable, or your default), copies, two-sided, color and pages, and returns the job IDs. A second action, **Get PrintRelay Job Status**, lets a shortcut follow a job. Siri understands "Print with PrintRelay"
+- **One-tap printer buttons in the share sheet:** make a shortcut with *Show in Share Sheet* turned on, add *Print with PrintRelay* and choose a printer. You'll get a share-sheet button like "Print at the office"
+- In-app tabs: **Printers** (grouped by location, live status, set your default), **Print**, **Jobs** (live status, cancel, reprint) and **Settings**
+- HEIC photos are converted to JPEG automatically. Your sign-in is kept in the iOS Keychain
 
-**Locations and people**
-- Any number of locations (office, home, family…), each with live printer status and its own connector
-- Admin and member accounts. A location can be open to everyone or restricted to people you choose
-- Members only see their own jobs. Admins see everything, set a company-wide default printer, and can rename or hide printers
-- Usage reports by person, location or printer, with page counts and a CSV export
+### 🤖 Android app (Android 8+)
+- **Share sheet:** Share → **PrintRelay** from any app. Your default and recent printers also appear as one-tap targets at the top of the share sheet and when you long-press the app icon
+- **System printing:** turn on the PrintRelay print service once, and your PrintRelay printers show up in the **Print** menu of Chrome, Gmail, Google Photos, Docs and every other app
+- The same Printers, Print, Jobs and Settings tabs as iOS. Your sign-in is encrypted with the Android Keystore
 
-**Connectors**
-- **Windows**: per-user installer (no admin rights needed) that prints through the Windows spooler. Supports silent install for IT
-- **macOS**: menu-bar app for Apple Silicon and Intel Macs that prints through the Mac's built-in printing (CUPS)
-- **Linux**: `.deb` that runs as a locked-down system service
-- **Docker**: uses the host's printers, or adds AirPrint/IPP network printers directly with no drivers needed
-- Setup at each location is one paste: a **setup code** from Settings → Locations
-- **Desktop app on Windows and macOS**: a window with *This computer* (choose which printers to share), *My printers* (every printer on your account, at every location), *Print a file*, *Jobs* and *Settings*. Closing or minimizing it sends it to the tray or menu bar, where it keeps printing
+### 🔑 Phone sign-in
+- In the web app, go to **Settings → Phones & tablets → Connect a phone** and scan the QR code with the phone's camera. The code works once and expires after 10 minutes. You can also type the code, or sign in with your username and password
+- Each phone gets its own token, such as "iPhone app · Michael's iPhone". Revoke it in Settings → API tokens, or sign out in the app
+- New API endpoints: `POST /api/auth/token`, `DELETE /api/auth/token`, `POST /api/pair` and `POST /api/auth/pair`
 
-## Downloads: connectors (install one per location)
+### 🛠 Other changes
+- Releases now include `PrintRelay-Android.apk`, and CI builds the iOS app (and uploads it to TestFlight when App Store Connect credentials are configured)
+- Fixed a `.gitignore` rule that hid any folder named `data`
+
+## Downloads
+
+**Phone apps**
+
+| Platform | Get it | Notes |
+|---|---|---|
+| Android 8+ | `PrintRelay-Android.apk` (below) | Allow installs from your browser or Files app when asked |
+| iPhone / iPad (iOS 17+) | TestFlight (ask your admin for an invite) | Then scan the QR code from Settings → Phones & tablets |
+
+**Connectors** (install one at each location; they're unchanged from 1.0 apart from the version number)
 
 | Platform | File | Notes |
 |---|---|---|
@@ -31,28 +41,20 @@
 | macOS (Intel) | `PrintRelay-Connector-macOS-Intel.dmg` | Same as above |
 | Debian / Ubuntu / Raspberry Pi OS | `printrelay-connector_<version>_all.deb` | `sudo apt install ./…deb && sudo printrelay-connector setup PR1:…` |
 
-## Phone apps
-
-| Platform | Get it | Notes |
-|---|---|---|
-| Android 8+ | `PrintRelay-Android.apk` (below) | Share → PrintRelay from any app, plus a system print service so PrintRelay printers appear in every app's Print menu |
-| iPhone / iPad (iOS 17+) | TestFlight (ask your admin) | Share sheet extension and a **Print with PrintRelay** action for Shortcuts |
-
-To sign in, open Settings → Phones & tablets → **Connect a phone** in the web app and scan the QR code.
-
-## Server (Docker)
+**Server (Docker)**
 
 ```
 ghcr.io/mstras/printrelay-server:<version>
 ghcr.io/mstras/printrelay-connector:<version>   # optional Docker connector
 ```
 
-The [README](https://github.com/mstras/printrelay#readme) has the compose file and setup steps.
+## Upgrading
+- **Server:** pull the new image and restart. The database updates itself on startup, and nothing needs configuring
+- **Connectors:** no update needed. Your existing 1.0 connectors keep working with 1.1
+- To offer the iPhone app's TestFlight link in the web app, set `IOS_APP_URL` on the server
 
 ## Known limitations
-- The macOS app isn't signed with an Apple Developer ID yet, so first launch needs "Open Anyway". Windows may show a SmartScreen prompt for the same reason
-- The Windows and Mac connectors run while someone is signed in. For printers that must work with nobody signed in, use the Linux `.deb` or Docker
-- On Windows, a job counts as done once it leaves the Windows print queue. PostScript files aren't supported on Windows connectors, so send PDFs
-- Older Windows 10 PCs without the WebView2 component open the desktop app in the default browser instead of its own window
-- There's no AirPrint/IPP endpoint on the server yet, so devices can't add PrintRelay as a native printer
-- Sign-in is username and password only. There's no Google Workspace sign-in yet
+- The phone apps haven't been through App Store or Play Store review. Android is a direct APK download and iPhone is TestFlight only
+- If the Android APK was built without the signing-key secrets configured, later versions won't install over it. Uninstall first, or configure the keystore secrets before you share the APK
+- The macOS connector isn't signed with a Developer ID, so first launch needs "Open Anyway", and Windows may show a SmartScreen prompt
+- iOS can't add third-party printers to its own Print menu, so on iPhone use the share sheet or Shortcuts. A server-side AirPrint endpoint is still on the list
