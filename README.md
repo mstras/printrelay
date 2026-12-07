@@ -23,6 +23,7 @@ A self-hosted replacement for Google Cloud Print. Print to your home or office p
 
 - **Locations**: add as many as you like. Printers are grouped by location, each with online status, an address/note, and its own connector token (which you can rotate)
 - **People and permissions**: separate logins with an **Admin** or **Member** role. A location is open to everyone or **restricted** to the people you pick. Members only see their own jobs, while admins see everyone's
+- **Phone apps**: iPhone and Android apps that print from the share sheet. The iPhone app adds a **Print with PrintRelay** Shortcuts action, and the Android app adds a system print service so your printers appear in every app's Print menu. Sign in by scanning a QR code
 - **Usage reports**: pages and jobs per person, location, or printer for any date range, plus a CSV export for billing or bookkeeping
 - Printer list with live status (idle, printing, out of paper, offline), plus a company-wide default printer that each person can override
 - Upload by tap, drag-and-drop, or paste. Options: copies, page ranges, duplex, color/B&W, paper size, orientation, fit-to-page, plus every PPD option the driver exposes under **Advanced**
@@ -133,20 +134,31 @@ To find a printer's URI, run `ippfind`, or try `ipp://<printer-ip>/ipp/print`. T
 | `MAX_PARALLEL` | 2 | Jobs handled at once |
 | `TLS_VERIFY` | true | Set to `false` only for self-signed testing |
 
-## Printing from iPhone (Shortcut share sheet)
+## Phone apps (iPhone and Android)
 
-iOS doesn't support PWA share targets, so use a Shortcut instead:
+Native apps live in `mobile/`. With them you can print from your phone to any printer at any location.
 
-1. **Settings → API tokens → Create**, then copy the token.
-2. In Shortcuts, create a new shortcut, turn on **Show in Share Sheet**, and set it to accept PDFs, images, and files.
-3. Add a **Get Contents of URL** action:
-   - URL: `https://print.strasserco.com/api/jobs`
-   - Method: `POST`
-   - Headers: `Authorization` = `Bearer pra_...`
-   - Request Body: **Form**, with `file` = *Shortcut Input* (type File). Optional fields: `location` (for example `Office`), `printer` (a printer's name), `copies`, `sides` (`two-sided-long-edge`), and `color` (`monochrome`)
-4. Optionally, add **Show Notification** with the result.
+**Signing in:** in the web app, open **Settings → Phones & tablets → Connect a phone** and scan the QR code with the phone's camera (or with the app's **Scan QR code** button). The code works once and expires after 10 minutes. You can also type the server address with a username and password, or a pairing code. Each phone gets its own token (for example "iPhone app · Michael's iPhone"), which you can revoke in Settings → API tokens.
 
-Share any PDF or photo to it, and it prints on your default printer. Make one copy per location ("Print at Office", "Print at Mom's") for one-tap targets.
+Both apps have **Printers** (grouped by location, with live status and a default printer), **Print** (pick a file or photo, choose a printer, copies, pages, two-sided and color), **Jobs** (live status, cancel, reprint) and **Settings**.
+
+### iPhone and iPad (iOS 17+)
+- **Share sheet:** tap Share → **PrintRelay** in any app (Files, Photos, Mail, Safari's PDF, Office apps). Pick a printer and print without opening the app.
+- **Shortcuts:** the app adds a **Print with PrintRelay** action. Its inputs are one or more files, a printer (searchable, or leave it empty for your default), copies, two-sided, color and pages. It returns the job IDs. A second action, **Get PrintRelay Job Status**, lets a shortcut wait on or report a job.
+  - *A printer-specific share sheet button:* create a shortcut, turn on **Show in Share Sheet**, and add **Print with PrintRelay** with *Files = Shortcut Input* and the printer set to, say, "Office laser". It then appears in every share sheet as a one-tap "Print at the office".
+  - Siri: "Print with PrintRelay".
+- HEIC photos are converted to JPEG automatically.
+- **Building it:** `brew install xcodegen && cd mobile/ios && xcodegen && open PrintRelay.xcodeproj`. Pick your team under Signing & Capabilities for both targets, then run. The bundle IDs are `com.strasserco.printrelay` and `.share`, and the App Group is `group.com.strasserco.printrelay`.
+- **TestFlight:** add the `APPLE_TEAM_ID`, `ASC_KEY_ID`, `ASC_ISSUER_ID` and `ASC_KEY_P8_BASE64` secrets (an App Store Connect API key). `mobile.yml` then archives and uploads each build. The app record needs to exist in App Store Connect first.
+
+### Android (8.0+)
+- **Share sheet:** tap Share → **PrintRelay** from any app. Your default and recent printers also appear as one-tap targets at the top of the share sheet, and on a long-press of the app icon.
+- **System printing:** turn on the PrintRelay print service (Settings → Connected devices → Printing, or the button in the app's Settings). Your PrintRelay printers, at every location, then appear in the **Print** menu of Chrome, Gmail, Google Photos, Docs and any other app.
+- **Getting it:** `PrintRelay-Android.apk` is attached to each release. You can also build it with `cd mobile/android && ./gradlew assembleRelease`.
+- **Signing:** set the `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD` secrets so every build is signed with the same key, which lets updates install over the previous version. Make a key with: `keytool -genkeypair -v -keystore printrelay.keystore -alias printrelay -keyalg RSA -keysize 4096 -validity 10000`
+
+### Scripts and other tools
+Any HTTP client can print with an API token: `POST /api/jobs` with a `file` form field (see [API](#api)).
 
 ## API
 

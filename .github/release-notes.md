@@ -31,6 +31,15 @@
 | macOS (Intel) | `PrintRelay-Connector-macOS-Intel.dmg` | Same as above |
 | Debian / Ubuntu / Raspberry Pi OS | `printrelay-connector_<version>_all.deb` | `sudo apt install ./…deb && sudo printrelay-connector setup PR1:…` |
 
+## Phone apps
+
+| Platform | Get it | Notes |
+|---|---|---|
+| Android 8+ | `PrintRelay-Android.apk` (below) | Share → PrintRelay from any app, plus a system print service so PrintRelay printers appear in every app's Print menu |
+| iPhone / iPad (iOS 17+) | TestFlight (ask your admin) | Share sheet extension and a **Print with PrintRelay** action for Shortcuts |
+
+To sign in, open Settings → Phones & tablets → **Connect a phone** in the web app and scan the QR code.
+
 ## Server (Docker)
 
 ```

@@ -5,6 +5,7 @@ name: Connector installers
 #   PrintRelay-Connector-macOS-AppleSilicon.dmg  macOS (M1 and newer)
 #   PrintRelay-Connector-macOS-Intel.dmg         macOS (Intel)
 #   printrelay-connector_<ver>_all.deb           Debian / Ubuntu / Raspberry Pi OS
+#   PrintRelay-Android.apk                       Android app (the iPhone app goes to TestFlight — see mobile.yml)
 # and attach them to a GitHub release. The web UI links to …/releases/latest/download/<file>.
 
 on:
@@ -88,8 +89,12 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: linux, path: "connector/dist/*.deb" }
 
+  mobile:
+    uses: ./.github/workflows/mobile.yml
+    secrets: inherit
+
   release:
-    needs: [windows, macos, linux]
+    needs: [windows, macos, linux, mobile]
     if: github.ref_type == 'tag'
     runs-on: ubuntu-latest
     steps:
