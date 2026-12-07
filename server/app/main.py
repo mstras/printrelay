@@ -132,6 +132,10 @@ def db_init() -> None:
             password_hash TEXT NOT NULL, role TEXT NOT NULL DEFAULT 'member',
             active INTEGER NOT NULL DEFAULT 1, created_at REAL, last_login REAL
         );
+        CREATE TABLE IF NOT EXISTS pair_codes (
+            code_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+            created_at REAL, expires_at REAL, used_at REAL
+        );
         CREATE TABLE IF NOT EXISTS location_access (
             connector_id TEXT NOT NULL REFERENCES connectors(id) ON DELETE CASCADE,
             user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -549,6 +553,7 @@ def housekeeping_once() -> None:
         if f.stat().st_mtime < t - 3600:
             f.unlink(missing_ok=True)
     ex("DELETE FROM tokens WHERE expires_at IS NOT NULL AND expires_at < ?", (t,))
+    ex("DELETE FROM pair_codes WHERE expires_at < ?", (t - 3600,))
     for ip in [k for k, v in _fails.items() if not v or v[-1] < t - 900]:
         _fails.pop(ip, None)
 
@@ -1084,6 +1089,91 @@ def list_tokens(scope: str = "mine", user=Depends(require_user)):
                     WHERE t.kind='api' AND t.user_id=? ORDER BY t.created_at DESC""", (user["id"],))
     return [{"id": t["id"], "name": t["name"], "username": t["username"], "created_at": t["created_at"],
              "last_used": t["last_used"]} for t in rows]
+
+
+# ---------------------------------------------------------------- phones & tablets
+# Apps sign in once and keep an API token (named after the device, revocable in Settings → API tokens).
+# Two ways in: username + password, or a short-lived pairing code shown as a QR code in the web app.
+
+PAIR_TTL = 600
+PAIR_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"  # no 0/O/1/I
+
+
+def _device_token(user_id: str, device: str, platform: str) -> dict:
+    tok = "pra_" + secrets.token_urlsafe(32)
+    tid = uuid.uuid4().hex[:12]
+    label = {"ios": "iPhone app", "android": "Android app"}.get(platform, "App")
+    name = f"{label} · {(device or '').strip()[:40] or 'device'}"
+    ex("INSERT INTO tokens (id, kind, name, token_hash, created_at, user_id) VALUES (?,?,?,?,?,?)",
+       (tid, "api", name, hash_token(tok), now(), user_id))
+    u = q1("SELECT * FROM users WHERE id=?", (user_id,))
+    return {"token": tok, "token_id": tid, "server_version": VERSION,
+            "user": {"id": u["id"], "username": u["username"], "display_name": u["display_name"] or u["username"],
+                     "role": u["role"], "is_admin": u["role"] == "admin"}}
+
+
+def _throttle(request: Request) -> list[float]:
+    ip = _client_ip(request)
+    recent = [t for t in _fails.get(ip, []) if t > now() - 600]
+    if len(recent) >= 8:
+        raise HTTPException(429, "Too many attempts — wait a few minutes")
+    return recent
+
+
+@app.post("/api/auth/token")
+async def auth_token(request: Request):
+    """Sign in from an app: {username, password, device, platform} → long-lived API token."""
+    b = await request.json()
+    recent = _throttle(request)
+    u = q1("SELECT * FROM users WHERE username=?", (str(b.get("username", "")).strip().lower(),))
+    if not u or not u["active"] or not verify_password(str(b.get("password", "")), u["password_hash"]):
+        _fails[_client_ip(request)] = recent + [now()]
+        await asyncio.sleep(1.0)
+        raise HTTPException(401, "Wrong username or password")
+    ex("UPDATE users SET last_login=? WHERE id=?", (now(), u["id"]))
+    return _device_token(u["id"], str(b.get("device", "")), str(b.get("platform", "")))
+
+
+@app.post("/api/pair")
+def create_pair_code(request: Request, user=Depends(require_user)):
+    """Web app → 'Connect a phone': a one-time code (10 minutes) plus a printrelay:// link for the QR code."""
+    code = "".join(secrets.choice(PAIR_ALPHABET) for _ in range(8))
+    ex("INSERT INTO pair_codes (code_hash, user_id, created_at, expires_at) VALUES (?,?,?,?)",
+       (hash_token(code), user["id"], now(), now() + PAIR_TTL))
+    server = PUBLIC_URL or str(request.base_url).rstrip("/")
+    from urllib.parse import urlencode
+    return {"code": f"{code[:4]}-{code[4:]}", "expires_at": now() + PAIR_TTL, "server": server,
+            "link": "printrelay://pair?" + urlencode({"server": server, "code": code}),
+            "downloads": {"ios": os.environ.get("IOS_APP_URL", ""), "android": f"{DOWNLOADS_URL}/PrintRelay-Android.apk"}}
+
+
+@app.post("/api/auth/pair")
+async def auth_pair(request: Request):
+    """App exchanges a pairing code for a token: {code, device, platform}."""
+    b = await request.json()
+    recent = _throttle(request)
+    code = re.sub(r"[^A-Z0-9]", "", str(b.get("code", "")).upper())
+    with _db_lock:
+        row = _db.execute("SELECT * FROM pair_codes WHERE code_hash=?", (hash_token(code),)).fetchone()
+        valid = row and not row["used_at"] and row["expires_at"] > now()
+        if valid:
+            _db.execute("UPDATE pair_codes SET used_at=? WHERE code_hash=?", (now(), row["code_hash"]))
+    if not valid:
+        _fails[_client_ip(request)] = recent + [now()]
+        await asyncio.sleep(1.0)
+        raise HTTPException(401, "That code is wrong or expired — make a new one in Settings")
+    u = q1("SELECT * FROM users WHERE id=?", (row["user_id"],))
+    if not u or not u["active"]:
+        raise HTTPException(403, "Account disabled")
+    return _device_token(u["id"], str(b.get("device", "")), str(b.get("platform", "")))
+
+
+@app.delete("/api/auth/token")
+def auth_token_revoke(user=Depends(require_user)):
+    """Sign out from an app: revokes the token used for this request."""
+    if user["kind"] == "api":
+        ex("DELETE FROM tokens WHERE id=?", (user["token_id"],))
+    return {"ok": True}
 
 
 @app.post("/api/tokens")

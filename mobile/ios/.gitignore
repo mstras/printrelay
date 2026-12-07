@@ -1,0 +1,8 @@
+PrintRelay.xcodeproj/
+PrintRelay/Info.plist
+ShareExtension/Info.plist
+build/
+DerivedData/
+*.xcuserstate
+PrintRelay/PrintRelay.entitlements
+ShareExtension/ShareExtension.entitlements

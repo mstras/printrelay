@@ -182,6 +182,12 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
       <div class="btns"><button class="btn danger small" id="logout">Sign out</button><a class="btn small" href="/api/docs" target="_blank">API docs</a></div>
     </div>
 
+    <div class="card">
+      <h2>Phones &amp; tablets <span class="sp"></span><button class="btn small" id="pairBtn">Connect a phone</button></h2>
+      <p class="muted" style="margin-top:0">Print from your iPhone's share sheet and Shortcuts, or from any Android app's Share and Print menus. Install the PrintRelay app, then scan this code with the phone's camera.</p>
+      <div id="pairPanel" class="panel hide"></div>
+    </div>
+
     <div class="card admin">
       <h2>Locations <span class="sp"></span><button class="btn small" id="newLocBtn">+ Add location</button></h2>
       <p class="muted" style="margin-top:0">Each location (office, home, Mom's house…) runs one connector next to its printers. Install the connector app there (Windows, Mac, Linux or Docker) — it only makes outbound connections, so there's nothing to port-forward.</p>
@@ -213,6 +219,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 </div>
 <div class="toast" id="toast"></div>
 
+<script src="/static/qrcode.js"></script>
 <script>
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
@@ -571,6 +578,28 @@ $('#addTok').onclick = async () => {
     <p class="muted" style="margin-top:10px">Test it (prints to your default printer; add <code>-F location=Office -F printer=Laser</code> to pick one):</p><pre class="mono">curl -H "Authorization: Bearer ${esc(t.token)}" \\
   -F file=@document.pdf ${esc(location.origin)}/api/jobs</pre>`;
   loadSettings();
+};
+let pairTimer = null;
+$('#pairBtn').onclick = async () => {
+  const p = $('#pairPanel'); clearInterval(pairTimer);
+  try {
+    const r = await post('/api/pair');
+    const qr = qrcode(0, 'M'); qr.addData(r.link); qr.make();
+    const dl = [r.downloads.ios ? `<a class="btn small" href="${esc(r.downloads.ios)}" target="_blank">iPhone app</a>` : '',
+                `<a class="btn small" href="${esc(r.downloads.android)}">Android app (.apk)</a>`].join('');
+    p.innerHTML = `<div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap">
+      <div style="background:#fff;padding:10px;border-radius:12px;width:212px;height:212px">${qr.createSvgTag({ cellSize: 5, margin: 0, scalable: true })}</div>
+      <div style="flex:1;min-width:200px"><div class="muted">Or type this code in the app:</div>
+      <div class="mono" style="font-size:24px;letter-spacing:.12em;margin:6px 0;display:inline-block">${esc(r.code)}</div>
+      <div class="muted">Server: <b>${esc(r.server)}</b></div>
+      <div class="muted" id="pairLeft" style="margin-top:6px"></div>
+      <div class="btns">${dl}</div></div></div>`;
+    p.classList.remove('hide');
+    const tick = () => { const s = Math.max(0, Math.round(r.expires_at - Date.now() / 1000));
+      $('#pairLeft').textContent = s ? `Expires in ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')} · one use only` : 'Expired — make a new one';
+      if (!s) clearInterval(pairTimer); };
+    tick(); pairTimer = setInterval(tick, 1000);
+  } catch (e) { toast(e.message); }
 };
 $('#pwSave').onclick = async () => {
   try { await post('/api/me/password', { current: $('#pwCur').value, new: $('#pwNew').value }); $('#pwCur').value = $('#pwNew').value = ''; toast('Password updated'); }
