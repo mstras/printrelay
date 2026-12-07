@@ -96,7 +96,7 @@ struct PrintWithPrintRelayIntent: AppIntent {
     static var openAppWhenRun = false
 
     @Parameter(title: "Files", description: "PDFs, photos, text or Office documents",
-               supportedContentTypes: [.pdf, .image, .plainText, .data],
+               supportedTypeIdentifiers: ["com.adobe.pdf", "public.image", "public.plain-text", "public.data"],
                inputConnectionBehavior: .connectToPreviousIntentResult)
     var files: [IntentFile]
 
