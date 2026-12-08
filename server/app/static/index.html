@@ -48,6 +48,8 @@ input[type=checkbox],input[type=radio]{width:auto}
 .pr.sel{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
 .pr.off{opacity:.55}
 .pr .nm{font-weight:600}.pr .sub{font-size:12.5px;color:var(--mut)}
+.pr-note{margin-top:10px;padding:10px 12px;border-radius:10px;font-size:14px;line-height:1.45;color:var(--fg);border:1px solid color-mix(in srgb,var(--warn) 45%,transparent);background:color-mix(in srgb,var(--warn) 9%,var(--card))}
+.pr-note.missing{border-color:color-mix(in srgb,var(--bad) 45%,transparent);background:color-mix(in srgb,var(--bad) 7%,var(--card))}
 .dot{width:9px;height:9px;border-radius:50%;flex:none;background:var(--mut)}
 .dot.idle,.dot.done,.dot.on{background:var(--ok)}.dot.printing,.dot.dispatched,.dot.queued{background:var(--warn)}.dot.stopped,.dot.failed{background:var(--bad)}
 .badge{font-size:11px;padding:1px 7px;border-radius:99px;border:1px solid var(--line);color:var(--mut);font-weight:500}
@@ -227,6 +229,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const store = { get(k){ try { return localStorage.getItem(k) } catch { return null } }, set(k,v){ try { localStorage.setItem(k,v) } catch {} } };
 let me = null, printers = [], selected = null, chosenFile = null, pendingId = null, jobTimer = null, jobScope = 'mine', uGroup = 'user';
 let usersCache = [], locsCache = [];
+let prFetchedAt = 0;
 
 function toast(msg, ms = 2600) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), ms); }
 async function api(path, opts = {}) {
@@ -276,11 +279,19 @@ function setFile(f, label) {
   if (f || label) $('#dropText').innerHTML = `<strong>${esc(label || f.name)}</strong><br><span class="muted">${f ? fmtSize(f.size) + ' · ' : ''}tap to change</span>`;
   updateBtn();
 }
-function updateBtn() { $('#printBtn').disabled = !(chosenFile || pendingId) || !selected; }
+function updateBtn() {
+  const btn = $('#printBtn'), p = printers.find(x => x.id === selected), prob = prProblem(p), note = $('#prNote');
+  btn.disabled = !(chosenFile || pendingId) || !selected;
+  if (!btn.dataset.busy) btn.textContent = prob?.kind === 'offline' ? `Queue for ${p.connector.name}` : 'Print';
+  if (note) {
+    note.textContent = prob ? prob.note : '';
+    note.className = 'pr-note' + (prob ? ' ' + prob.kind : ' hide');
+  }
+}
 
 // ---------- printers (grouped by location)
 async function loadPrinters() {
-  printers = await api('/api/printers');
+  printers = await api('/api/printers'); prFetchedAt = Date.now();
   const box = $('#printers');
   if (!printers.length) {
     box.innerHTML = me.is_admin ? '<div class="muted">No printers yet. Add a location in Settings and start its connector.</div>' : '<div class="muted">No printers are shared with you yet — ask an admin.</div>';
@@ -288,42 +299,78 @@ async function loadPrinters() {
   }
   const remembered = store.get('pr_last_printer');
   if (!selected || !printers.find(p => p.id === selected)) {
-    selected = (printers.find(p => p.id === remembered && p.online) || printers.find(p => p.is_default) || printers.find(p => p.online) || printers[0]).id;
+    // Prefer a printer that can print right now; only fall back to an offline or stopped one if nothing else exists.
+    const ready = p => p.online && p.state !== 'stopped';
+    selected = (printers.find(p => p.id === remembered && ready(p)) || printers.find(p => p.is_default && ready(p)) ||
+      printers.find(ready) || printers.find(p => p.id === remembered) || printers.find(p => p.is_default) || printers[0]).id;
   }
   const groups = {};
   printers.forEach(p => (groups[p.connector.id] ||= { c: p.connector, list: [] }).list.push(p));
-  box.innerHTML = Object.values(groups).map(g => {
+  // Locations that are online come first, so the places you can print to right now are at the top.
+  const ordered = Object.values(groups).sort((a, b) => b.list.some(p => p.online) - a.list.some(p => p.online));
+  box.innerHTML = ordered.map(g => {
     const anyOn = g.list.some(p => p.online);
     return `<div class="loc-head"><span class="dot ${anyOn ? 'on' : ''}"></span>${esc(g.c.name)}${g.c.address ? ` <span style="font-weight:400">· ${esc(g.c.address)}</span>` : ''}${anyOn ? '' : ' <span class="badge">offline</span>'}</div>
       <div class="printers">${g.list.map(p => `
       <div class="pr ${p.id === selected ? 'sel' : ''} ${p.online ? '' : 'off'}" data-id="${p.id}">
         <span class="dot ${esc(p.state)}"></span>
         <div style="min-width:0;flex:1"><div class="nm">${esc(p.display_name)} ${p.is_default ? '<span class="badge acc">default</span>' : ''}</div>
-        <div class="sub">${esc([p.online ? p.state : 'offline', p.location].filter(Boolean).join(' · '))}${p.state_message ? ' — ' + esc(p.state_message) : ''}</div></div>
+        <div class="sub">${esc([prStatus(p), p.location].filter(Boolean).join(' · '))}</div></div>
       </div>`).join('')}</div>`;
-  }).join('');
+  }).join('') + '<div id="prNote" class="pr-note hide" role="status" aria-live="polite"></div>';
   box.querySelectorAll('.pr').forEach(el => el.onclick = () => {
     selected = el.dataset.id; store.set('pr_last_printer', selected); loadPrinterOpts();
     box.querySelectorAll('.pr').forEach(x => x.classList.toggle('sel', x === el)); updateBtn();
   });
   loadPrinterOpts(); updateBtn();
 }
+// Plain words for printer states, instead of the print system's own ("idle", "stopped").
+function prStatus(p) {
+  if (!p.online) return 'Offline';
+  if (p.state === 'idle') return 'Ready';
+  if (p.state === 'printing') return 'Busy printing';
+  if (p.state === 'stopped') return 'Needs attention' + (p.state_message ? ': ' + p.state_message : '');
+  return p.state ? p.state[0].toUpperCase() + p.state.slice(1) : '';
+}
+// Is the chosen printer able to print right now? Every message below is worded to match what the server will do.
+function prProblem(p) {
+  if (!p) return null;
+  const loc = p.connector.name;
+  if (!p.online) {
+    const locOn = printers.some(x => x.connector.id === p.connector.id && x.online);
+    return locOn
+      ? { kind: 'missing', note: `${p.display_name} isn't showing up on the computer at ${loc} right now. It may be switched off or unplugged. Choose another printer, or check it at ${loc}.` }
+      : { kind: 'offline', note: `${loc} is offline. Its computer may be off or asleep. Your file will wait and print when ${loc} reconnects.` };
+  }
+  if (p.state === 'stopped') {
+    return { kind: 'stopped', note: `${p.display_name} needs attention${p.state_message ? ` (${p.state_message.toLowerCase()})` : ''}. Your file will be sent, but it won't come out until someone fixes it at ${loc}.` };
+  }
+  return null;
+}
 $('#setMyDefault').onclick = async () => { if (!selected) return; await post('/api/me/default-printer', { printer_id: selected }); toast('Default printer saved'); loadPrinters(); };
 const COMMON = new Set(['PageSize','PageRegion','Duplex','ColorModel','print-color-mode','sides','media','ImageableArea','PaperDimension']);
+let optsKey = null;
 function loadPrinterOpts() {
   const p = printers.find(x => x.id === selected); if (!p) return;
   const o = p.options || {};
+  // The printer list refreshes every 15 s. Only rebuild the option menus when the printer or its options
+  // actually changed, so choices someone has already made aren't wiped before they press Print.
+  const key = p.id + '|' + JSON.stringify(o);
+  if (key === optsKey) return;
+  optsKey = key;
   const ms = $('#media'); const cur = ms.value;
   ms.innerHTML = '<option value="">Printer default' + (o.PageSize?.default ? ' (' + esc(o.PageSize.default) + ')' : '') + '</option>' +
     (o.PageSize?.choices || []).map(c => `<option ${c === cur ? 'selected' : ''}>${esc(c)}</option>`).join('');
   $('#sides').disabled = o.Duplex ? o.Duplex.choices.length < 2 : false;
   const adv = Object.entries(o).filter(([k]) => !COMMON.has(k));
   $('#advWrap').classList.toggle('hide', !adv.length);
-  $('#adv').innerHTML = '<div class="row">' + adv.map(([k, v]) => `<div><label>${esc(v.label)}</label><select data-adv="${esc(k)}"><option value="">Default (${esc(v.default ?? '')})</option>${v.choices.map(c => `<option>${esc(c)}</option>`).join('')}</select></div>`).join('') + '</div>';
+  const kept = {}; $$('[data-adv]').forEach(s => { if (s.value) kept[s.dataset.adv] = s.value; });
+  $('#adv').innerHTML = '<div class="row">' + adv.map(([k, v]) => `<div><label>${esc(v.label)}</label><select data-adv="${esc(k)}"><option value="">Default (${esc(v.default ?? '')})</option>${v.choices.map(c => `<option ${kept[k] === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></div>`).join('') + '</div>';
 }
 
 $('#printBtn').onclick = async () => {
-  const btn = $('#printBtn'); btn.disabled = true; btn.textContent = 'Sending…';
+  const btn = $('#printBtn'); btn.disabled = true; btn.dataset.busy = '1'; btn.textContent = 'Sending…';
+  const target = printers.find(x => x.id === selected), prob = prProblem(target);
   const advanced = {}; $$('[data-adv]').forEach(s => { if (s.value) advanced[s.dataset.adv] = s.value; });
   const options = { copies: +$('#copies').value || 1, page_ranges: $('#pages').value.trim(), sides: $('#sides').value, color: $('#color').value,
     media: $('#media').value, orientation: $('#orientation').value, fit_to_page: $('#fit').checked, advanced };
@@ -332,13 +379,18 @@ $('#printBtn').onclick = async () => {
   fd.append('printer_id', selected); fd.append('options', JSON.stringify(options));
   try {
     const job = await api('/api/jobs', { method: 'POST', body: fd });
-    toast(`Sent to ${job.printer_label} @ ${job.location_label}`);
+    // Say what actually happened: only "Sent" when the printer can print it now.
+    const where = `${job.printer_label} at ${job.location_label}`;
+    if (prob?.kind === 'offline') toast(`Waiting for ${job.location_label} to come online. It will print on ${job.printer_label} when it does.`, 6000);
+    else if (prob?.kind === 'stopped') toast(`Sent to ${where}. It needs attention before it can print.`, 6000);
+    else if (prob?.kind === 'missing') toast(`Sent to ${job.location_label}, but ${job.printer_label} isn't showing up there right now.`, 6000);
+    else toast(`Sent to ${where}`);
     chosenFile = null; pendingId = null; $('#file').value = '';
     $('#dropText').innerHTML = EMPTY_DROP;
     history.replaceState(null, '', '/');
     jobScope = 'mine'; tab('jobs');
   } catch (e) { toast(e.message, 5000); }
-  btn.textContent = 'Print'; updateBtn();
+  delete btn.dataset.busy; updateBtn();
 };
 
 // ---------- jobs
@@ -352,7 +404,10 @@ async function fillFilters() {
   $('#jobLoc').innerHTML = '<option value="">All locations</option>' + locsCache.map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join('');
   $('#jobUser').value = u; $('#jobLoc').value = l;
 }
+const JOB_WORDS = { queued: 'Waiting', dispatched: 'Sending', printing: 'Printing', done: 'Done', failed: 'Failed', canceled: 'Canceled' };
 async function loadJobs() {
+  // Keep printer status fresh enough (every 15 s) to tell whether a waiting job's location is offline.
+  if (Date.now() - prFetchedAt > 15000) { printers = await api('/api/printers').catch(() => printers); prFetchedAt = Date.now(); }
   $$('#jobScope button').forEach(b => b.classList.toggle('on', b.dataset.s === jobScope));
   $('#jobFilters').classList.toggle('hide', !(me.is_admin && jobScope === 'all'));
   const qs = new URLSearchParams({ limit: 80, scope: jobScope });
@@ -364,13 +419,17 @@ async function loadJobs() {
   const showUser = me.is_admin && jobScope === 'all';
   box.innerHTML = jobs.map(j => {
     const active = ['queued','dispatched','printing'].includes(j.state);
-    const label = j.cancel_requested && active ? 'canceling' : j.state;
-    const meta = [label, showUser ? (j.username || '—') : null, `${j.printer_label || '?'}${j.location_label ? ' @ ' + j.location_label : ''}`,
+    const label = j.cancel_requested && active ? 'Canceling' : (JOB_WORDS[j.state] || j.state);
+    // A job waiting on an offline location says so, instead of a bare "queued".
+    const pr = printers.find(p => p.id === j.printer_id);
+    const waitNote = j.state === 'queued' && !j.cancel_requested && pr && !pr.online
+      ? `${j.location_label || pr.connector.name} is offline. This will print when it reconnects.` : null;
+    const meta = [label, showUser ? (j.username || '—') : null, `${j.printer_label || '?'}${j.location_label ? ' at ' + j.location_label : ''}`,
       ago(j.created_at), j.pages ? j.pages + ' pg' : (j.options.copies > 1 ? '×' + j.options.copies : null)].filter(Boolean);
     return `<div class="job"><span class="dot ${esc(j.state)}" style="margin-top:6px"></span>
       <div style="min-width:0"><div class="t">${esc(j.title)}</div>
       <div class="m">${meta.map(esc).join(' · ')}</div>
-      ${j.message ? `<div class="m">${esc(j.message)}</div>` : ''}</div>
+      ${j.message ? `<div class="m">${esc(j.message)}</div>` : ''}${waitNote ? `<div class="m">${esc(waitNote)}</div>` : ''}</div>
       <div class="acts">
         ${active && !j.cancel_requested ? `<button class="btn small danger" data-cancel="${j.id}">Cancel</button>` : ''}
         ${!active && j.file_available ? `<button class="btn small" data-reprint="${j.id}">Reprint</button><a class="btn small" href="/api/jobs/${j.id}/file" target="_blank">View</a>` : ''}
