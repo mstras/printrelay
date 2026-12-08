@@ -6,3 +6,7 @@ server/data/
 dist/
 build/
 *.spec
+
+# Impeccable local-only files
+.claude/settings.local.json
+.impeccable/config.local.json
