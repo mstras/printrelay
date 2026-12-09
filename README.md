@@ -43,19 +43,21 @@ A self-hosted replacement for Google Cloud Print. Print to your home or office p
 
 ![Jobs, Print (dark), Usage and Settings in the PrintRelay web app](brand/renders/web-screens.png)
 
-**Desktop connector app (Windows and macOS).** It shares this computer's printers, shows every printer on your account, and minimizes to the tray or menu bar.
+**Desktop connector app (Windows and macOS).** It uses the same design as the web app: the same navy header, the same printer board and the same status words. It shares this computer's printers, shows every printer on your account, prints to any place, and minimizes to the tray or menu bar.
 
-![PrintRelay connector on Windows 11 with the tray menu open](brand/renders/render-windows.png)
+![PrintRelay connector on Windows 11: every printer on the account, grouped by place, with the tray menu open](brand/renders/render-windows.png)
 
-<details><summary>More: macOS, every desktop screen, brand sheet</summary>
+![PrintRelay connector on macOS in dark mode, with the menu bar menu open](brand/renders/render-macos.png)
 
-![PrintRelay connector on macOS with the menu bar menu open](brand/renders/render-macos.png)
-![All six screens of the desktop connector app](brand/renders/desktop-screens.png)
+![Every screen of the desktop connector: first run, This computer, My printers, Print, Jobs and Settings](brand/renders/desktop-screens.png)
+
+<details><summary>More: brand sheet</summary>
+
 ![PrintRelay logo, app icons, tray states and palette](brand/renders/brand-sheet.png)
 
 </details>
 
-The web app's design system ("Departure board": navy shell, transit-yellow signal, Overpass type) is documented in [DESIGN.md](DESIGN.md).
+The design system used by the web app and the desktop connector ("Departure board": navy shell, transit-yellow signal, Overpass type) is documented in [DESIGN.md](DESIGN.md).
 
 ## Quick start (homeserv)
 
@@ -103,9 +105,9 @@ Only the **server** runs in Docker. At each location, install the connector on a
 
 Clicking the tray or menu-bar icon opens the PrintRelay window:
 
-- **This computer**: connection status, every printer on this machine with a **Shared/Private** switch, and the jobs it printed recently.
+- **This computer**: connection status in plain words, every printer on this machine with a **Share** checkbox (Shared or Private), and the jobs it printed recently.
 - **My printers**: sign in with your PrintRelay account to see every printer you can use at every location, grouped by location with live status. You can set your default printer, and admins can rename or hide printers for everyone.
-- **Print a file**: drop in a file and send it to any of your printers, at any location.
+- **Print**: works like the web app's Print tab. Drop in a file, pick a printer on the board, and press **Print** (or Ctrl/Cmd + Enter). If the place is offline, the button reads **Queue for (place)** and the file prints when that place reconnects.
 - **Jobs**: your jobs (admins can switch to everyone's), with Cancel and Reprint.
 - **Settings**: move the computer to another location with a new setup code, toggle start-at-sign-in, sign out, show the log, or quit.
 
