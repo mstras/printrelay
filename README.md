@@ -4,6 +4,8 @@
 
 A self-hosted replacement for Google Cloud Print. Print to your home or office printers from anywhere: a phone, a laptop on another network, a script, or an iOS Shortcut.
 
+![PrintRelay web app on desktop and phone: choose a printer at any location and print](brand/renders/web-hero.png)
+
 ```
  phone / laptop / Shortcut ──HTTPS──▶  PrintRelay server  ◀──HTTPS (outbound long-poll)──  connector app ──▶ printer
                                       (Docker on homeserv,                                    (Windows .exe / Mac .dmg /
@@ -34,6 +36,26 @@ A self-hosted replacement for Google Cloud Print. Print to your home or office p
 - Jobs that were handed to a connector that then crashed are re-queued automatically (up to 3 tries)
 - Files are deleted 24 h after a job finishes. Job records (who printed what, where) are kept for 365 days for reports. Both are configurable
 - Each CUPS job title includes the username, so banner pages and printer logs show who sent the job
+
+## Screenshots
+
+**Web app.** Every place and printer appears on one board, with plain statuses (*Ready*, *Busy printing*, *Needs attention*, *Offline*). Files sent to an offline place wait and print when it reconnects. It works with a keyboard and screen readers, in light and dark mode.
+
+![Jobs, Print (dark), Usage and Settings in the PrintRelay web app](brand/renders/web-screens.png)
+
+**Desktop connector app (Windows and macOS).** It shares this computer's printers, shows every printer on your account, and minimizes to the tray or menu bar.
+
+![PrintRelay connector on Windows 11 with the tray menu open](brand/renders/render-windows.png)
+
+<details><summary>More: macOS, every desktop screen, brand sheet</summary>
+
+![PrintRelay connector on macOS with the menu bar menu open](brand/renders/render-macos.png)
+![All six screens of the desktop connector app](brand/renders/desktop-screens.png)
+![PrintRelay logo, app icons, tray states and palette](brand/renders/brand-sheet.png)
+
+</details>
+
+The web app's design system ("Departure board": navy shell, transit-yellow signal, Overpass type) is documented in [DESIGN.md](DESIGN.md).
 
 ## Quick start (homeserv)
 

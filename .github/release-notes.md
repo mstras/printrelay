@@ -1,38 +1,43 @@
-**PrintRelay 1.1 adds iPhone and Android apps.** You can now print to any of your printers, at any location, straight from your phone's share sheet. On Android, your printers also appear in every app's own Print menu.
+**PrintRelay 1.2 redesigns the web app as a departure board.** Every place and printer is on one board, the printer you pick is lit up in yellow, and statuses say plainly what will happen to your file.
 
-## What's new in 1.1.0
+![PrintRelay 1.2 web app on desktop and phone](https://raw.githubusercontent.com/mstras/printrelay/main/brand/renders/web-hero.png)
 
-### 📱 iPhone and iPad app (iOS 17+)
-- **Share sheet:** tap Share → **PrintRelay** in Files, Photos, Mail, Safari, Office apps or anywhere else. Pick a printer and print without opening the app
-- **Shortcuts:** a new **Print with PrintRelay** action takes one or more files, a printer (searchable, or your default), copies, two-sided, color and pages, and returns the job IDs. A second action, **Get PrintRelay Job Status**, lets a shortcut follow a job. Siri understands "Print with PrintRelay"
-- **One-tap printer buttons in the share sheet:** make a shortcut with *Show in Share Sheet* turned on, add *Print with PrintRelay* and choose a printer. You'll get a share-sheet button like "Print at the office"
-- In-app tabs: **Printers** (grouped by location, live status, set your default), **Print**, **Jobs** (live status, cancel, reprint) and **Settings**
-- HEIC photos are converted to JPEG automatically. Your sign-in is kept in the iOS Keychain
+## What's new in 1.2.0
 
-### 🤖 Android app (Android 8+)
-- **Share sheet:** Share → **PrintRelay** from any app. Your default and recent printers also appear as one-tap targets at the top of the share sheet and when you long-press the app icon
-- **System printing:** turn on the PrintRelay print service once, and your PrintRelay printers show up in the **Print** menu of Chrome, Gmail, Google Photos, Docs and every other app
-- The same Printers, Print, Jobs and Settings tabs as iOS. Your sign-in is encrypted with the Android Keystore
+### 🚉 "Departure board" redesign
+- **New look:** a navy shell, a transit-yellow highlight for the chosen printer and the Print button, and the Overpass typeface. Dark mode keeps the navy shell
+- **Print page:** every place and printer is on one board (place, printer, status, address), with online places listed first. A **Ready to send** panel sums up the file, destination, copies, pages and printer status. On phones it becomes a bottom bar with the Print button
+- **Live changes:** a printer that changes state is highlighted briefly and shows "was X, changed N s ago"
+- **Other pages:** Jobs, Usage, Settings and sign-in now use the same design, with page titles, ruled sections, statuses spelled out in their own colour, and job buttons that stack on phones
+- The design system is documented in [`DESIGN.md`](https://github.com/mstras/printrelay/blob/main/DESIGN.md)
 
-### 🔑 Phone sign-in
-- In the web app, go to **Settings → Phones & tablets → Connect a phone** and scan the QR code with the phone's camera. The code works once and expires after 10 minutes. You can also type the code, or sign in with your username and password
-- Each phone gets its own token, such as "iPhone app · Michael's iPhone". Revoke it in Settings → API tokens, or sign out in the app
-- New API endpoints: `POST /api/auth/token`, `DELETE /api/auth/token`, `POST /api/pair` and `POST /api/auth/pair`
+### ✅ Status you can trust
+- The Print page warns you when the chosen printer is **offline**, **missing** or **needs attention**, and says what will happen to the file
+- A printer that's offline or needs attention is no longer picked automatically
+- Sending to an offline place says **"Waiting for Mom's house"** instead of "Sent", and the button reads **"Queue for Mom's house"**
+- Plain printer states (*Ready, Busy printing, Needs attention, Offline*) and job states (*Waiting, Sending, Printing, Done, Failed, Canceled*). Jobs waiting on an offline place say so
+- Advanced options no longer reset when the printer list refreshes
+
+### ♿ Keyboard and screen readers
+- The file chooser is a real button: Tab to it, then press Enter or Space
+- Printers are radio buttons grouped by location. Arrow keys move between them, and screen readers announce the location, printer, status and selection. A visible selection mark replaces the colour-only highlight
+- Every field has a label, confirmations and errors are announced, and every control shows a visible focus ring
+- Contrast fixes: active tab text is now 4.9:1, placeholders 4.5:1, and dark-mode button text 5.9:1. Offline printers are no longer faded
+- The 15-second printer refresh only redraws when something changed, and it keeps your keyboard focus in place
 
 ### 🛠 Other changes
-- Releases now include `PrintRelay-Android.apk`, and CI builds the iOS app (and uploads it to TestFlight when App Store Connect credentials are configured)
-- Fixed a `.gitignore` rule that hid any folder named `data`
+- The README has new screenshots of the web app
 
 ## Downloads
 
-**Phone apps**
+**Phone apps** (unchanged since 1.1 apart from the version number)
 
 | Platform | Get it | Notes |
 |---|---|---|
 | Android 8+ | `PrintRelay-Android.apk` (below) | Allow installs from your browser or Files app when asked |
 | iPhone / iPad (iOS 17+) | TestFlight (ask your admin for an invite) | Then scan the QR code from Settings → Phones & tablets |
 
-**Connectors** (install one at each location; they're unchanged from 1.0 apart from the version number)
+**Connectors** (install one at each location; unchanged since 1.0 apart from the version number)
 
 | Platform | File | Notes |
 |---|---|---|
@@ -49,12 +54,10 @@ ghcr.io/mstras/printrelay-connector:<version>   # optional Docker connector
 ```
 
 ## Upgrading
-- **Server:** pull the new image and restart. The database updates itself on startup, and nothing needs configuring
-- **Connectors:** no update needed. Your existing 1.0 connectors keep working with 1.1
-- To offer the iPhone app's TestFlight link in the web app, set `IOS_APP_URL` on the server
+- **Server:** pull the new image and restart. This release only changes the web app, so there's no database change and nothing to configure
+- **Connectors and phone apps:** no update needed
 
 ## Known limitations
-- The phone apps haven't been through App Store or Play Store review. Android is a direct APK download and iPhone is TestFlight only
-- If the Android APK was built without the signing-key secrets configured, later versions won't install over it. Uninstall first, or configure the keystore secrets before you share the APK
+- The desktop connector window and the phone apps still use the earlier blue look. Bringing them onto the departure board is next
+- The phone apps are distributed outside the stores: a direct APK on Android and TestFlight on iPhone
 - The macOS connector isn't signed with a Developer ID, so first launch needs "Open Anyway", and Windows may show a SmartScreen prompt
-- iOS can't add third-party printers to its own Print menu, so on iPhone use the share sheet or Shortcuts. A server-side AirPrint endpoint is still on the list
