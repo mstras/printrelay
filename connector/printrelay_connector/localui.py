@@ -30,7 +30,8 @@ log = logging.getLogger("printrelay.localui")
 
 PROXY_ALLOW = re.compile(
     r"^(me|me/default-printer|printers(/[\w-]+)?|locations|jobs(/[\w-]+(/(cancel|reprint))?)?)$")
-STATIC = {"logo.svg": "image/svg+xml", "icon.png": "image/png", "desktop.html": "text/html; charset=utf-8"}
+STATIC = {"logo.svg": "image/svg+xml", "icon.png": "image/png", "desktop.html": "text/html; charset=utf-8",
+          "overpass-latin.woff2": "font/woff2", "overpass-latin-ext.woff2": "font/woff2"}
 
 
 class Events:
