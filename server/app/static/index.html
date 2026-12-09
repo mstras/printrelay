@@ -10,8 +10,8 @@
 <meta name="theme-color" content="#1f6feb">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <style>
-:root{--bg:#f6f7f9;--card:#fff;--fg:#14171c;--mut:#6a7280;--line:#e3e6eb;--acc:#1f6feb;--ok:#1a7f37;--warn:#9a6700;--bad:#cf222e;--r:12px}
-@media (prefers-color-scheme:dark){:root{--bg:#0f1115;--card:#171a21;--fg:#e7eaf0;--mut:#8b93a1;--line:#272c36;--acc:#4c8dff;--ok:#3fb950;--warn:#d29922;--bad:#f85149}}
+:root{--bg:#f6f7f9;--card:#fff;--fg:#14171c;--mut:#6a7280;--line:#e3e6eb;--acc:#1f6feb;--acc-ink:#1a5fd6;--on-acc:#fff;--ok:#1a7f37;--warn:#9a6700;--bad:#cf222e;--r:12px}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1115;--card:#171a21;--fg:#e7eaf0;--mut:#8b93a1;--line:#272c36;--acc:#4c8dff;--acc-ink:#8fb6ff;--on-acc:#0b1220;--ok:#3fb950;--warn:#d29922;--bad:#f85149}}
 a{color:var(--acc)}
 *{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
 header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:calc(env(safe-area-inset-top) + 10px) 12px 10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -19,7 +19,7 @@ header h1{font-size:17px;margin:0;flex:1;display:flex;align-items:center;gap:8px
 header img{width:24px;height:24px}
 nav{display:flex;gap:2px;overflow-x:auto}
 nav button{background:none;border:0;color:var(--mut);font:inherit;padding:6px 10px;border-radius:8px;cursor:pointer;white-space:nowrap}
-nav button.on{color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent)}
+nav button.on{color:var(--acc-ink);background:color-mix(in srgb,var(--acc) 12%,transparent)}
 main{max-width:860px;margin:0 auto;padding:16px 14px 80px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:14px}
 h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:0 0 10px;display:flex;align-items:center;gap:8px}
@@ -29,31 +29,38 @@ h3:first-child{margin-top:0}
 label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
 input,select{width:100%;padding:10px 11px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--fg);font:inherit}
 input[type=checkbox],input[type=radio]{width:auto}
+::placeholder{color:var(--mut);opacity:1}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .check{display:flex;gap:8px;align-items:center;color:var(--fg);margin:6px 0;font-size:14px}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media (max-width:520px){.row{grid-template-columns:1fr}}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 16px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:inherit;cursor:pointer;text-decoration:none}
-.btn.primary{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+.btn.primary{background:var(--acc);border-color:var(--acc);color:var(--on-acc);font-weight:600}
 .btn.small{padding:5px 10px;font-size:13px}
 .btn:disabled{opacity:.5;cursor:default}
 .btn.danger{color:var(--bad)}
 .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.drop{border:2px dashed var(--line);border-radius:var(--r);padding:26px;text-align:center;color:var(--mut);cursor:pointer;transition:.15s}
+.drop{display:block;width:100%;background:none;font:inherit;border:2px dashed var(--line);border-radius:var(--r);padding:26px;text-align:center;color:var(--mut);cursor:pointer;transition:.15s}
 .drop.over{border-color:var(--acc);color:var(--acc)}
 .drop strong{color:var(--fg)}
-.loc-head{display:flex;align-items:center;gap:8px;margin:14px 0 6px;font-size:13px;color:var(--mut);font-weight:600}
-.loc-head:first-child{margin-top:0}
+.loc{border:0;margin:0;padding:0;min-width:0}
+.loc-head{padding:0;width:100%;display:flex;align-items:center;gap:8px;margin:14px 0 6px;font-size:13px;color:var(--mut);font-weight:600}
+.loc .loc-head{margin:0 0 6px}.loc+.loc{margin-top:16px}
 .printers{display:grid;gap:8px}
-.pr{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;cursor:pointer}
+.pr{display:flex;align-items:center;gap:10px;padding:10px 12px;margin:0;font-size:inherit;color:var(--fg);border:1px solid var(--line);border-radius:10px;cursor:pointer}
 .pr.sel{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
-.pr.off{opacity:.55}
+.pr:has(input:focus-visible){outline:2px solid var(--acc);outline-offset:2px}
+.pr .mark{width:18px;height:18px;flex:none;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center}
+.pr.sel .mark{border-color:var(--acc)}.pr.sel .mark::after{content:'';width:8px;height:8px;border-radius:50%;background:var(--acc)}
+.pr.off .nm{color:var(--mut)}
 .pr .nm{font-weight:600}.pr .sub{font-size:12.5px;color:var(--mut)}
 .pr-note{margin-top:10px;padding:10px 12px;border-radius:10px;font-size:14px;line-height:1.45;color:var(--fg);border:1px solid color-mix(in srgb,var(--warn) 45%,transparent);background:color-mix(in srgb,var(--warn) 9%,var(--card))}
 .pr-note.missing{border-color:color-mix(in srgb,var(--bad) 45%,transparent);background:color-mix(in srgb,var(--bad) 7%,var(--card))}
 .dot{width:9px;height:9px;border-radius:50%;flex:none;background:var(--mut)}
 .dot.idle,.dot.done,.dot.on{background:var(--ok)}.dot.printing,.dot.dispatched,.dot.queued{background:var(--warn)}.dot.stopped,.dot.failed{background:var(--bad)}
 .badge{font-size:11px;padding:1px 7px;border-radius:99px;border:1px solid var(--line);color:var(--mut);font-weight:500}
-.badge.acc{color:var(--acc);border-color:color-mix(in srgb,var(--acc) 40%,transparent)}
+.badge.acc{color:var(--acc-ink);border-color:color-mix(in srgb,var(--acc) 40%,transparent)}
 .job{display:flex;gap:10px;align-items:flex-start;padding:11px 0;border-top:1px solid var(--line)}
 .job:first-child{border-top:0}
 .job .t{font-weight:600;word-break:break-word}.job .m{font-size:12.5px;color:var(--mut)}
@@ -74,7 +81,7 @@ pre.mono{white-space:pre-wrap;margin:6px 0}
 .panel input,.panel select{background:var(--card)}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
 .seg button{border:0;background:none;color:var(--mut);padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
-.seg button.on{background:var(--acc);color:#fff}
+.seg button.on{background:var(--acc);color:var(--on-acc)}
 table{width:100%;border-collapse:collapse;font-size:14px}
 th,td{text-align:left;padding:8px 6px;border-top:1px solid var(--line)}
 th{color:var(--mut);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em;border-top:0}
@@ -92,8 +99,8 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
     <h1 style="font-size:20px;margin:0 0 6px;display:flex;gap:8px;align-items:center"><img src="/static/icon.svg" width="26">PrintRelay</h1>
     <p class="muted" id="loginNote">Sign in to print.</p>
     <form id="loginForm">
-      <label>Username</label><input id="un" autocomplete="username" autocapitalize="none" autocorrect="off">
-      <label>Password</label><input type="password" id="pw" autocomplete="current-password">
+      <label for="un">Username</label><input id="un" autocomplete="username" autocapitalize="none" autocorrect="off">
+      <label for="pw">Password</label><input type="password" id="pw" autocomplete="current-password">
       <div style="margin-top:14px"><button class="btn primary" style="width:100%">Sign in</button></div>
     </form>
   </div>
@@ -109,26 +116,27 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
   <section id="tab-print">
     <div class="card">
       <h2>Document</h2>
-      <div class="drop" id="drop"><div id="dropText"></div></div>
-      <input type="file" id="file" class="hide">
+      <button type="button" class="drop" id="drop"><span id="dropText"></span></button>
+      <input type="file" id="file" class="hide" tabindex="-1" aria-hidden="true">
     </div>
     <div class="card">
       <h2>Printer <span class="sp"></span><button class="btn small" id="setMyDefault">Make my default</button></h2>
       <div id="printers"><div class="muted">Loading…</div></div>
+      <div id="prNote" class="pr-note hide" role="status" aria-live="polite"></div>
     </div>
     <div class="card">
       <h2>Options</h2>
       <div class="row">
-        <div><label>Copies</label><input type="number" id="copies" min="1" max="99" value="1"></div>
-        <div><label>Pages</label><input id="pages" placeholder="All (e.g. 1-3,5)" inputmode="numeric"></div>
+        <div><label for="copies">Copies</label><input type="number" id="copies" min="1" max="99" value="1"></div>
+        <div><label for="pages">Pages</label><input id="pages" placeholder="All (e.g. 1-3,5)" inputmode="numeric"></div>
       </div>
       <div class="row">
-        <div><label>Two-sided</label><select id="sides"><option value="">Printer default</option><option value="one-sided">Off</option><option value="two-sided-long-edge">Long edge</option><option value="two-sided-short-edge">Short edge</option></select></div>
-        <div><label>Color</label><select id="color"><option value="">Printer default</option><option value="color">Color</option><option value="monochrome">Black &amp; white</option></select></div>
+        <div><label for="sides">Two-sided</label><select id="sides"><option value="">Printer default</option><option value="one-sided">Off</option><option value="two-sided-long-edge">Long edge</option><option value="two-sided-short-edge">Short edge</option></select></div>
+        <div><label for="color">Color</label><select id="color"><option value="">Printer default</option><option value="color">Color</option><option value="monochrome">Black &amp; white</option></select></div>
       </div>
       <div class="row">
-        <div><label>Paper size</label><select id="media"><option value="">Printer default</option></select></div>
-        <div><label>Orientation</label><select id="orientation"><option value="">Auto</option><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select></div>
+        <div><label for="media">Paper size</label><select id="media"><option value="">Printer default</option></select></div>
+        <div><label for="orientation">Orientation</label><select id="orientation"><option value="">Auto</option><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select></div>
       </div>
       <label class="check"><input type="checkbox" id="fit"> Fit to page</label>
       <details id="advWrap"><summary>Advanced printer options</summary><div id="adv"></div></details>
@@ -219,7 +227,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
   </section>
 </main>
 </div>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 
 <script src="/static/qrcode.js"></script>
 <script>
@@ -295,7 +303,7 @@ async function loadPrinters() {
   const box = $('#printers');
   if (!printers.length) {
     box.innerHTML = me.is_admin ? '<div class="muted">No printers yet. Add a location in Settings and start its connector.</div>' : '<div class="muted">No printers are shared with you yet — ask an admin.</div>';
-    selected = null; updateBtn(); return;
+    box._html = null; selected = null; updateBtn(); return;
   }
   const remembered = store.get('pr_last_printer');
   if (!selected || !printers.find(p => p.id === selected)) {
@@ -308,20 +316,30 @@ async function loadPrinters() {
   printers.forEach(p => (groups[p.connector.id] ||= { c: p.connector, list: [] }).list.push(p));
   // Locations that are online come first, so the places you can print to right now are at the top.
   const ordered = Object.values(groups).sort((a, b) => b.list.some(p => p.online) - a.list.some(p => p.online));
-  box.innerHTML = ordered.map(g => {
+  // Each location is a group of radio buttons: arrow keys move between printers and screen readers
+  // announce the location, the printer, its status and whether it's chosen.
+  const html = ordered.map(g => {
     const anyOn = g.list.some(p => p.online);
-    return `<div class="loc-head"><span class="dot ${anyOn ? 'on' : ''}"></span>${esc(g.c.name)}${g.c.address ? ` <span style="font-weight:400">· ${esc(g.c.address)}</span>` : ''}${anyOn ? '' : ' <span class="badge">offline</span>'}</div>
+    return `<fieldset class="loc"><legend class="loc-head"><span class="dot ${anyOn ? 'on' : ''}" aria-hidden="true"></span>${esc(g.c.name)}${g.c.address ? ` <span style="font-weight:400">· ${esc(g.c.address)}</span>` : ''}${anyOn ? '' : ' <span class="badge">offline</span>'}</legend>
       <div class="printers">${g.list.map(p => `
-      <div class="pr ${p.id === selected ? 'sel' : ''} ${p.online ? '' : 'off'}" data-id="${p.id}">
-        <span class="dot ${esc(p.state)}"></span>
-        <div style="min-width:0;flex:1"><div class="nm">${esc(p.display_name)} ${p.is_default ? '<span class="badge acc">default</span>' : ''}</div>
-        <div class="sub">${esc([prStatus(p), p.location].filter(Boolean).join(' · '))}</div></div>
-      </div>`).join('')}</div>`;
-  }).join('') + '<div id="prNote" class="pr-note hide" role="status" aria-live="polite"></div>';
-  box.querySelectorAll('.pr').forEach(el => el.onclick = () => {
-    selected = el.dataset.id; store.set('pr_last_printer', selected); loadPrinterOpts();
-    box.querySelectorAll('.pr').forEach(x => x.classList.toggle('sel', x === el)); updateBtn();
-  });
+      <label class="pr ${p.id === selected ? 'sel' : ''} ${p.online ? '' : 'off'}">
+        <input type="radio" class="vh" name="printer" value="${esc(p.id)}" ${p.id === selected ? 'checked' : ''}>
+        <span class="dot ${esc(p.state)}" aria-hidden="true"></span>
+        <span style="min-width:0;flex:1"><span class="nm" style="display:block">${esc(p.display_name)} ${p.is_default ? '<span class="badge acc">default</span>' : ''}</span>
+        <span class="sub" style="display:block">${esc([prStatus(p), p.location].filter(Boolean).join(' · '))}</span></span>
+        <span class="mark" aria-hidden="true"></span>
+      </label>`).join('')}</div></fieldset>`;
+  }).join('');
+  // The list refreshes every 15 s. Only redraw it when something changed, and keep keyboard focus where it was.
+  if (html !== box._html) {
+    const focused = document.activeElement?.name === 'printer' ? document.activeElement.value : null;
+    box.innerHTML = html; box._html = html;
+    box.querySelectorAll('input[name=printer]').forEach(r => r.onchange = () => {
+      selected = r.value; store.set('pr_last_printer', selected); loadPrinterOpts();
+      box.querySelectorAll('.pr').forEach(x => x.classList.toggle('sel', x.contains(r))); updateBtn();
+    });
+    if (focused) box.querySelector(`input[name=printer][value="${CSS.escape(focused)}"]`)?.focus();
+  }
   loadPrinterOpts(); updateBtn();
 }
 // Plain words for printer states, instead of the print system's own ("idle", "stopped").
@@ -365,7 +383,7 @@ function loadPrinterOpts() {
   const adv = Object.entries(o).filter(([k]) => !COMMON.has(k));
   $('#advWrap').classList.toggle('hide', !adv.length);
   const kept = {}; $$('[data-adv]').forEach(s => { if (s.value) kept[s.dataset.adv] = s.value; });
-  $('#adv').innerHTML = '<div class="row">' + adv.map(([k, v]) => `<div><label>${esc(v.label)}</label><select data-adv="${esc(k)}"><option value="">Default (${esc(v.default ?? '')})</option>${v.choices.map(c => `<option ${kept[k] === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></div>`).join('') + '</div>';
+  $('#adv').innerHTML = '<div class="row">' + adv.map(([k, v], i) => `<div><label for="adv-${i}">${esc(v.label)}</label><select id="adv-${i}" data-adv="${esc(k)}"><option value="">Default (${esc(v.default ?? '')})</option>${v.choices.map(c => `<option ${kept[k] === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></div>`).join('') + '</div>';
 }
 
 $('#printBtn').onclick = async () => {
