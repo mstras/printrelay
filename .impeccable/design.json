@@ -1,0 +1,669 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-09T00:52:03+00:00",
+  "title": "Design System: PrintRelay",
+  "extensions": {
+    "colorMeta": {
+      "shell-navy": {
+        "role": "primary",
+        "displayName": "Shell Navy",
+        "canonical": "#0e2a47",
+        "tonalRamp": [
+          "#172635",
+          "#223f5e",
+          "#295b8f",
+          "#2a76c5",
+          "#5393d5",
+          "#8cb2d9",
+          "#bed1e4",
+          "#eef2f6"
+        ],
+        "cssVar": "--shell"
+      },
+      "shell-ink": {
+        "role": "neutral",
+        "displayName": "Shell Ink",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#262626",
+          "#404040",
+          "#5c5c5c",
+          "#787878",
+          "#949494",
+          "#b2b2b2",
+          "#d1d1d1",
+          "#f2f2f2"
+        ],
+        "cssVar": "--shell-fg"
+      },
+      "shell-muted": {
+        "role": "neutral",
+        "displayName": "Shell Muted",
+        "canonical": "#c3cfdc",
+        "tonalRamp": [
+          "#20262c",
+          "#343f4b",
+          "#485b70",
+          "#597796",
+          "#7a93ad",
+          "#a3b2c2",
+          "#cad1d9",
+          "#f1f2f4"
+        ],
+        "cssVar": "--shell-mut"
+      },
+      "transit-yellow": {
+        "role": "primary",
+        "displayName": "Transit Yellow",
+        "canonical": "#ffcc00",
+        "tonalRamp": [
+          "#3c3410",
+          "#6c5b13",
+          "#a88a0f",
+          "#ebbd04",
+          "#f5ce33",
+          "#edd578",
+          "#ede2b5",
+          "#f8f6ec"
+        ],
+        "cssVar": "--sig"
+      },
+      "on-yellow": {
+        "role": "primary",
+        "displayName": "Navy on Yellow",
+        "canonical": "#0e2a47",
+        "tonalRamp": [
+          "#172635",
+          "#223f5e",
+          "#295b8f",
+          "#2a76c5",
+          "#5393d5",
+          "#8cb2d9",
+          "#bed1e4",
+          "#eef2f6"
+        ],
+        "cssVar": "--on-sig"
+      },
+      "daylight-ground": {
+        "role": "neutral",
+        "displayName": "Daylight Ground",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#262626",
+          "#404040",
+          "#5c5c5c",
+          "#787878",
+          "#949494",
+          "#b2b2b2",
+          "#d1d1d1",
+          "#f2f2f2"
+        ],
+        "cssVar": "--bg"
+      },
+      "card": {
+        "role": "neutral",
+        "displayName": "Card",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#262626",
+          "#404040",
+          "#5c5c5c",
+          "#787878",
+          "#949494",
+          "#b2b2b2",
+          "#d1d1d1",
+          "#f2f2f2"
+        ],
+        "cssVar": "--card"
+      },
+      "sunk-grey": {
+        "role": "neutral",
+        "displayName": "Sunk Grey",
+        "canonical": "#f3f5f8",
+        "tonalRamp": [
+          "#20252c",
+          "#343d4b",
+          "#485870",
+          "#597296",
+          "#7a8fad",
+          "#a3afc2",
+          "#cad0d9",
+          "#f1f2f4"
+        ],
+        "cssVar": "--sunk"
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#13263b",
+        "tonalRamp": [
+          "#1b2632",
+          "#293f57",
+          "#355a83",
+          "#3d75b3",
+          "#6291c6",
+          "#95b1d0",
+          "#c3d0e0",
+          "#eff2f5"
+        ],
+        "cssVar": "--fg"
+      },
+      "muted-ink": {
+        "role": "neutral",
+        "displayName": "Muted Ink",
+        "canonical": "#5a6b7e",
+        "tonalRamp": [
+          "#23262a",
+          "#383f47",
+          "#4f5b69",
+          "#65778b",
+          "#8493a4",
+          "#a9b2bc",
+          "#ccd1d6",
+          "#f1f2f3"
+        ],
+        "cssVar": "--mut"
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#dde3ea",
+        "tonalRamp": [
+          "#21262b",
+          "#353f4a",
+          "#4a5a6e",
+          "#5d7693",
+          "#7d92ab",
+          "#a5b1c0",
+          "#cad1d8",
+          "#f1f2f4"
+        ],
+        "cssVar": "--line"
+      },
+      "board-rule": {
+        "role": "primary",
+        "displayName": "Board Rule",
+        "canonical": "#0e2a47",
+        "tonalRamp": [
+          "#172635",
+          "#223f5e",
+          "#295b8f",
+          "#2a76c5",
+          "#5393d5",
+          "#8cb2d9",
+          "#bed1e4",
+          "#eef2f6"
+        ],
+        "cssVar": "--rule"
+      },
+      "status-ok": {
+        "role": "status",
+        "displayName": "Ready Green",
+        "canonical": "#1a7f37",
+        "tonalRamp": [
+          "#183520",
+          "#225d33",
+          "#298e46",
+          "#2cc457",
+          "#54d479",
+          "#8cd9a2",
+          "#bee4c9",
+          "#eef6f1"
+        ],
+        "cssVar": "--ok"
+      },
+      "status-warn": {
+        "role": "status",
+        "displayName": "Busy Amber",
+        "canonical": "#946300",
+        "tonalRamp": [
+          "#3c2e10",
+          "#6c4f13",
+          "#a8760f",
+          "#eb9f04",
+          "#f5b533",
+          "#edc678",
+          "#eddbb5",
+          "#f8f4ec"
+        ],
+        "cssVar": "--warn"
+      },
+      "status-bad": {
+        "role": "status",
+        "displayName": "Attention Red",
+        "canonical": "#c4202b",
+        "tonalRamp": [
+          "#361618",
+          "#602024",
+          "#93252c",
+          "#cb2530",
+          "#da4e58",
+          "#dc898e",
+          "#e5bdbf",
+          "#f6eeef"
+        ],
+        "cssVar": "--bad"
+      },
+      "night-ground": {
+        "role": "neutral",
+        "displayName": "Night Ground",
+        "canonical": "#070d14",
+        "tonalRamp": [
+          "#1c2531",
+          "#2a3e55",
+          "#375981",
+          "#4074af",
+          "#6590c3",
+          "#97b0ce",
+          "#c3d0df",
+          "#eff2f5"
+        ],
+        "mode": "dark"
+      },
+      "night-card": {
+        "role": "neutral",
+        "displayName": "Night Card",
+        "canonical": "#0d1621",
+        "tonalRamp": [
+          "#1d2530",
+          "#2c3e53",
+          "#3b587d",
+          "#4673aa",
+          "#6a90be",
+          "#99b0cc",
+          "#c5d0dd",
+          "#f0f2f5"
+        ],
+        "mode": "dark"
+      },
+      "night-sunk": {
+        "role": "neutral",
+        "displayName": "Night Sunk",
+        "canonical": "#111c29",
+        "tonalRamp": [
+          "#1d252f",
+          "#2d3e52",
+          "#3c597b",
+          "#4874a8",
+          "#6c91bc",
+          "#9ab0cb",
+          "#c5d0dd",
+          "#f0f2f5"
+        ],
+        "mode": "dark"
+      },
+      "night-ink": {
+        "role": "neutral",
+        "displayName": "Night Ink",
+        "canonical": "#e8eef5",
+        "tonalRamp": [
+          "#1e262f",
+          "#2e3e51",
+          "#3e597a",
+          "#4a74a5",
+          "#6e91ba",
+          "#9cb1c9",
+          "#c6d0dc",
+          "#f0f2f5"
+        ],
+        "mode": "dark"
+      },
+      "night-muted": {
+        "role": "neutral",
+        "displayName": "Night Muted",
+        "canonical": "#9aaabb",
+        "tonalRamp": [
+          "#22262b",
+          "#373f48",
+          "#4d5b6b",
+          "#61778e",
+          "#8193a7",
+          "#a7b2be",
+          "#ccd1d7",
+          "#f1f2f3"
+        ],
+        "mode": "dark"
+      },
+      "night-hairline": {
+        "role": "neutral",
+        "displayName": "Night Hairline",
+        "canonical": "#25364a",
+        "tonalRamp": [
+          "#1f262e",
+          "#313f4f",
+          "#425a75",
+          "#51759e",
+          "#7491b4",
+          "#9fb1c6",
+          "#c8d0db",
+          "#f0f2f4"
+        ],
+        "mode": "dark"
+      },
+      "night-rule": {
+        "role": "neutral",
+        "displayName": "Night Rule",
+        "canonical": "#5d7591",
+        "tonalRamp": [
+          "#21262b",
+          "#363f4a",
+          "#4b5b6c",
+          "#5f7691",
+          "#7f92a9",
+          "#a6b2bf",
+          "#cbd1d7",
+          "#f1f2f4"
+        ],
+        "mode": "dark"
+      },
+      "night-link": {
+        "role": "neutral",
+        "displayName": "Night Link Blue",
+        "canonical": "#8fb6ff",
+        "tonalRamp": [
+          "#10203c",
+          "#13326c",
+          "#0f45a8",
+          "#0455eb",
+          "#3377f5",
+          "#78a1ed",
+          "#b5c9ed",
+          "#ecf0f8"
+        ],
+        "mode": "dark"
+      },
+      "night-primary": {
+        "role": "neutral",
+        "displayName": "Night Primary",
+        "canonical": "#d7e4f2",
+        "tonalRamp": [
+          "#1b2632",
+          "#293f56",
+          "#355a83",
+          "#3d76b3",
+          "#6392c5",
+          "#95b1d0",
+          "#c3d1e0",
+          "#eff2f5"
+        ],
+        "mode": "dark"
+      },
+      "night-ok": {
+        "role": "status",
+        "displayName": "Night Ready Green",
+        "canonical": "#3fb950",
+        "tonalRamp": [
+          "#1b311e",
+          "#2a5630",
+          "#368141",
+          "#3fb14f",
+          "#64c472",
+          "#96cf9e",
+          "#c3dfc7",
+          "#eff5f0"
+        ],
+        "mode": "dark"
+      },
+      "night-warn": {
+        "role": "status",
+        "displayName": "Night Busy Amber",
+        "canonical": "#d9a43a",
+        "tonalRamp": [
+          "#352b17",
+          "#5e4a22",
+          "#8f6d28",
+          "#c6922a",
+          "#d5aa52",
+          "#dac08b",
+          "#e4d7be",
+          "#f6f4ee"
+        ],
+        "mode": "dark"
+      },
+      "night-bad": {
+        "role": "status",
+        "displayName": "Night Attention Red",
+        "canonical": "#ff6b6b",
+        "tonalRamp": [
+          "#3c1010",
+          "#6c1313",
+          "#a80f0f",
+          "#eb0404",
+          "#f53333",
+          "#ed7878",
+          "#edb5b5",
+          "#f8ecec"
+        ],
+        "mode": "dark"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Page title; 26px at ≤980px."
+      },
+      "destination": {
+        "displayName": "Destination",
+        "purpose": "Place · printer in the send panel; 17px in the pinned bar."
+      },
+      "row-title": {
+        "displayName": "Row title",
+        "purpose": "Printer name on a board row; 19px on phones."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Board heading; Print button label."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "File name; card headings on other tabs."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Default text, tabular figures on."
+      },
+      "status": {
+        "displayName": "Status",
+        "purpose": "Status labels in rows and panel."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Form labels, meta, addresses, panel keys."
+      },
+      "column-head": {
+        "displayName": "Column head",
+        "purpose": "Board column headers only, uppercase."
+      }
+    },
+    "shadows": [
+      {
+        "name": "tab-underline",
+        "value": "inset 0 -4px 0 #ffcc00",
+        "purpose": "Active nav tab underline; not elevation."
+      },
+      {
+        "name": "focus-ring",
+        "value": "outline: 2px solid var(--acc); outline-offset: 2px",
+        "purpose": "Focus on light ground (navy; soft blue #8fb6ff in dark); yellow on navy surfaces."
+      },
+      {
+        "name": "row-focus",
+        "value": "outline: 3px solid var(--rule); outline-offset: -3px",
+        "purpose": "Keyboard focus on a whole board row."
+      }
+    ],
+    "motion": [
+      {
+        "name": "flap",
+        "value": "0.5s cubic-bezier(.16,1,.3,1); rotateX(-80deg)→0, opacity .2→1, origin top",
+        "purpose": "Changed status cell rolls in once; disabled under prefers-reduced-motion."
+      },
+      {
+        "name": "change-hold",
+        "value": "60000ms",
+        "purpose": "How long a changed status keeps its tint and was/changed line; the age ticks every 1s."
+      },
+      {
+        "name": "row-hover",
+        "value": "background-color .2s ease-out",
+        "purpose": "Board row hover fill."
+      },
+      {
+        "name": "toast",
+        "value": "opacity .2s",
+        "purpose": "Toast fade."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "bar",
+        "value": "980px",
+        "purpose": "Single column; address column drops; send panel pins to bottom."
+      },
+      {
+        "name": "phone",
+        "value": "640px",
+        "purpose": "Board rows stack; column headers hide."
+      },
+      {
+        "name": "narrow",
+        "value": "520px",
+        "purpose": "Paired fields go single column."
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Default Button",
+      "kind": "button",
+      "refersTo": "button-default",
+      "description": "Neutral bordered button for secondary actions such as Make my default or Change file.",
+      "html": "<button class=\"ds-btn\">Make my default</button> <button class=\"ds-btn ds-small\">Connect a phone</button>",
+      "css": ":host{--shell:#0e2a47;--shell-fg:#fff;--shell-mut:#c3cfdc;--sig:#ffcc00;--on-sig:#0e2a47;--card:#fff;--sunk:#f3f5f8;--fg:#13263b;--mut:#5a6b7e;--line:#dde3ea;--rule:#0e2a47;--ok:#1a7f37;--warn:#946300;--bad:#c4202b;font:16px/1.45 Overpass,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--fg)} .ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 16px;border-radius:6px;font:inherit;font-weight:600;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer} .ds-btn:hover{background:var(--sunk)} .ds-btn:focus-visible{outline:2px solid var(--shell);outline-offset:2px} .ds-small{padding:6px 12px;font-size:14px}"
+    },
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Navy commit button for non-Print actions (sign in, save).",
+      "html": "<button class=\"ds-btn ds-pri\">Update password</button>",
+      "css": ":host{--shell:#0e2a47;--shell-fg:#fff;--shell-mut:#c3cfdc;--sig:#ffcc00;--on-sig:#0e2a47;--card:#fff;--sunk:#f3f5f8;--fg:#13263b;--mut:#5a6b7e;--line:#dde3ea;--rule:#0e2a47;--ok:#1a7f37;--warn:#946300;--bad:#c4202b;font:16px/1.45 Overpass,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--fg)} .ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 16px;border-radius:6px;font:inherit;font-weight:600;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer} .ds-btn:hover{background:var(--sunk)} .ds-btn:focus-visible{outline:2px solid var(--shell);outline-offset:2px} .ds-pri{background:var(--shell);border-color:var(--shell);color:#fff;font-weight:700} .ds-pri:hover{background:#163a5e}"
+    },
+    {
+      "name": "Print Button",
+      "kind": "button",
+      "refersTo": "button-print",
+      "description": "The one yellow action, on the navy send panel. Reads Queue for <place> when the place is offline.",
+      "html": "<div class=\"ds-wrap\"><button class=\"ds-go\">Print</button><button class=\"ds-go\" disabled>Print</button></div>",
+      "css": ":host{--shell:#0e2a47;--shell-fg:#fff;--shell-mut:#c3cfdc;--sig:#ffcc00;--on-sig:#0e2a47;--card:#fff;--sunk:#f3f5f8;--fg:#13263b;--mut:#5a6b7e;--line:#dde3ea;--rule:#0e2a47;--ok:#1a7f37;--warn:#946300;--bad:#c4202b;font:16px/1.45 Overpass,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--fg)} .ds-wrap{background:var(--shell);padding:20px;border-radius:8px;display:grid;gap:10px;width:280px} .ds-go{width:100%;min-height:56px;font:inherit;font-size:20px;font-weight:700;border-radius:6px;border:1px solid var(--sig);background:var(--sig);color:var(--on-sig);cursor:pointer} .ds-go:focus-visible{outline:2px solid var(--sig);outline-offset:2px} .ds-go:disabled{background:#2c4861;border-color:transparent;color:var(--shell-mut);cursor:not-allowed}"
+    },
+    {
+      "name": "Navigation Bar",
+      "kind": "nav",
+      "refersTo": "nav-tab",
+      "description": "Navy signage bar; current tab white with a 4px transit-yellow underline.",
+      "html": "<header class=\"ds-bar\"><b>PrintRelay</b><nav><button class=\"ds-tab ds-on\" aria-current=\"page\">Print</button><button class=\"ds-tab\">Jobs</button><button class=\"ds-tab\">Usage</button><button class=\"ds-tab\">Settings</button></nav></header>",
+      "css": ":host{--shell:#0e2a47;--shell-fg:#fff;--shell-mut:#c3cfdc;--sig:#ffcc00;--on-sig:#0e2a47;--card:#fff;--sunk:#f3f5f8;--fg:#13263b;--mut:#5a6b7e;--line:#dde3ea;--rule:#0e2a47;--ok:#1a7f37;--warn:#946300;--bad:#c4202b;font:16px/1.45 Overpass,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--fg)} .ds-bar{background:var(--shell);color:#fff;display:flex;align-items:center;gap:28px;padding:0 20px;min-height:60px} .ds-bar b{font-size:20px} .ds-bar nav{display:flex;gap:4px;align-self:stretch} .ds-tab{background:none;border:0;color:var(--shell-mut);font:inherit;font-weight:600;padding:0 12px;min-height:44px;cursor:pointer;box-shadow:inset 0 -3px 0 transparent} .ds-tab:hover{color:#fff} .ds-tab:focus-visible{outline:2px solid var(--sig)} .ds-on{color:#fff;box-shadow:inset 0 -4px 0 var(--sig)}"
+    },
+    {
+      "name": "Departure Board",
+      "kind": "custom",
+      "refersTo": "board-row",
+      "description": "Printers as rows on one column grid under a 2px navy rule; the chosen row is a full yellow band; a changed status holds a tinted cell with was/changed.",
+      "html": "<div class=\"ds-board\"><div class=\"ds-g ds-cols\"><span></span><span>Place</span><span>Printer</span><span>Status</span></div><div class=\"ds-g ds-row\"><span class=\"ds-mk\"></span><span class=\"ds-pl\">Apartment</span><span class=\"ds-nm\">EcoTank inkjet</span><span class=\"ds-st ds-ok\"><i></i>Ready</span></div><div class=\"ds-g ds-row ds-sel\"><span class=\"ds-mk\"></span><span class=\"ds-pl\">Office</span><span class=\"ds-nm\">Front desk laser</span><span class=\"ds-st\"><i></i>Ready</span></div><div class=\"ds-g ds-row\"><span class=\"ds-mk\"></span><span class=\"ds-pl\">Office</span><span class=\"ds-nm\">Color MFP</span><span class=\"ds-cell\"><span class=\"ds-st ds-warn\"><i></i>Busy printing</span><small>was <s>Ready</s> ∙ changed 4 s ago</small></span></div><div class=\"ds-g ds-row ds-offl\"><span class=\"ds-mk\"></span><span class=\"ds-pl\">Mom's house</span><span class=\"ds-nm\">Brother laser</span><span class=\"ds-st\"><i></i>Offline</span></div></div>",
+      "css": ":host{--shell:#0e2a47;--shell-fg:#fff;--shell-mut:#c3cfdc;--sig:#ffcc00;--on-sig:#0e2a47;--card:#fff;--sunk:#f3f5f8;--fg:#13263b;--mut:#5a6b7e;--line:#dde3ea;--rule:#0e2a47;--ok:#1a7f37;--warn:#946300;--bad:#c4202b;font:16px/1.45 Overpass,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--fg)} .ds-board{width:640px} .ds-g{display:grid;grid-template-columns:44px minmax(100px,.6fr) minmax(0,1.3fr) minmax(0,1.6fr);align-items:center;column-gap:12px} .ds-cols{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding-bottom:8px;border-bottom:2px solid var(--rule)} .ds-row{min-height:72px;padding:10px 12px 10px 0;border-bottom:1px solid var(--line);cursor:pointer;transition:background-color .2s ease-out} .ds-row:hover{background:var(--sunk)} .ds-mk{justify-self:center;width:20px;height:20px;border-radius:50%;border:2px solid currentColor;display:grid;place-items:center} .ds-sel .ds-mk::after{content:'';width:10px;height:10px;border-radius:50%;background:currentColor} .ds-pl{font-weight:700} .ds-nm{font-size:21px;font-weight:600;line-height:1.2} .ds-st{display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px;color:var(--mut)} .ds-st i{width:9px;height:9px;border-radius:50%;background:currentColor} .ds-ok{color:var(--ok)} .ds-warn{color:var(--warn)} .ds-cell{color:var(--warn);background:color-mix(in srgb,currentColor 11%,transparent);border-radius:4px;padding:6px 10px;margin-left:-10px;display:flex;flex-direction:column;gap:2px;animation:ds-flap .5s cubic-bezier(.16,1,.3,1);transform-origin:50% 0} .ds-cell small{font-size:12.5px;color:var(--fg)} .ds-sel{background:var(--sig);color:var(--on-sig);border-bottom-color:var(--sig)} .ds-sel .ds-st{color:var(--on-sig)} .ds-offl .ds-pl,.ds-offl .ds-nm{color:var(--mut)} @keyframes ds-flap{from{transform:perspective(300px) rotateX(-80deg);opacity:.2}to{transform:none;opacity:1}} @media (prefers-reduced-motion:reduce){.ds-cell{animation:none}}"
+    },
+    {
+      "name": "Send Panel",
+      "kind": "card",
+      "refersTo": "send-panel",
+      "description": "Navy ticket restating file and destination beside the Print action.",
+      "html": "<section class=\"ds-send\"><p class=\"ds-k\">Ready to send</p><p class=\"ds-file\">Q4 invoice batch.pdf</p><p class=\"ds-k\">will print at</p><p class=\"ds-dest\">Office · Front desk laser</p><p class=\"ds-k\">210 Main St, Suite 4</p><dl><div><dt>Copies</dt><dd>1</dd></div><div><dt>Printer status</dt><dd>Ready</dd></div></dl><button class=\"ds-go\">Print</button></section>",
+      "css": ":host{--shell:#0e2a47;--shell-fg:#fff;--shell-mut:#c3cfdc;--sig:#ffcc00;--on-sig:#0e2a47;--card:#fff;--sunk:#f3f5f8;--fg:#13263b;--mut:#5a6b7e;--line:#dde3ea;--rule:#0e2a47;--ok:#1a7f37;--warn:#946300;--bad:#c4202b;font:16px/1.45 Overpass,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--fg)} .ds-send{width:340px;background:var(--shell);color:#fff;border:1px solid #26405a;border-radius:8px;padding:24px 26px 22px} .ds-send p{margin:0 0 4px} .ds-k{font-size:14px;color:var(--shell-mut)} .ds-file{font-size:18px;font-weight:700;margin-bottom:18px!important} .ds-dest{font-size:26px;font-weight:700;line-height:1.15} .ds-send dl{margin:18px 0 20px;padding-top:14px;border-top:1px solid rgba(255,255,255,.22);display:grid;gap:6px} .ds-send dl div{display:flex;justify-content:space-between;font-size:15px} .ds-send dt{color:var(--shell-mut)} .ds-send dd{margin:0;font-weight:700} .ds-go{width:100%;min-height:56px;font:inherit;font-size:20px;font-weight:700;border-radius:6px;border:0;background:var(--sig);color:var(--on-sig);cursor:pointer} .ds-go:focus-visible{outline:2px solid var(--sig);outline-offset:2px}"
+    },
+    {
+      "name": "Text Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Sunk-grey field with a muted 14px label above.",
+      "html": "<label class=\"ds-lb\" for=\"ds-c\">Copies</label><input class=\"ds-in\" id=\"ds-c\" type=\"number\" value=\"1\">",
+      "css": ":host{--shell:#0e2a47;--shell-fg:#fff;--shell-mut:#c3cfdc;--sig:#ffcc00;--on-sig:#0e2a47;--card:#fff;--sunk:#f3f5f8;--fg:#13263b;--mut:#5a6b7e;--line:#dde3ea;--rule:#0e2a47;--ok:#1a7f37;--warn:#946300;--bad:#c4202b;font:16px/1.45 Overpass,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--fg)} .ds-lb{display:block;font-size:14px;font-weight:600;color:var(--mut);margin:0 0 5px} .ds-in{width:240px;padding:10px 11px;border:1px solid var(--line);border-radius:6px;background:var(--sunk);color:var(--fg);font:inherit} .ds-in:focus-visible{outline:2px solid var(--shell);outline-offset:2px}"
+    },
+    {
+      "name": "Options Summary",
+      "kind": "custom",
+      "refersTo": "options-summary",
+      "description": "All print options folded into one sunk-grey line with Change.",
+      "html": "<details class=\"ds-opts\"><summary><span>1 copy ∙ All pages ∙ Printer's settings</span><u>Change</u></summary><p>Copies, pages, two-sided, color, paper size, orientation.</p></details>",
+      "css": ":host{--shell:#0e2a47;--shell-fg:#fff;--shell-mut:#c3cfdc;--sig:#ffcc00;--on-sig:#0e2a47;--card:#fff;--sunk:#f3f5f8;--fg:#13263b;--mut:#5a6b7e;--line:#dde3ea;--rule:#0e2a47;--ok:#1a7f37;--warn:#946300;--bad:#c4202b;font:16px/1.45 Overpass,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--fg)} .ds-opts{width:600px;border-radius:6px;background:var(--sunk)} .ds-opts summary{list-style:none;display:flex;justify-content:space-between;gap:12px;padding:14px 16px;font-weight:600;cursor:pointer} .ds-opts summary::-webkit-details-marker{display:none} .ds-opts u{font-weight:700;text-underline-offset:3px} .ds-opts[open] u{text-decoration:none;color:var(--mut)} .ds-opts p{margin:0;padding:0 16px 16px;color:var(--mut)} .ds-opts summary:focus-visible{outline:2px solid var(--shell);outline-offset:2px}"
+    },
+    {
+      "name": "Badges",
+      "kind": "chip",
+      "refersTo": "badge",
+      "description": "Small pills; the Default badge is navy.",
+      "html": "<span class=\"ds-bd\">Restricted</span> <span class=\"ds-bd ds-acc\">Default</span>",
+      "css": ":host{--shell:#0e2a47;--shell-fg:#fff;--shell-mut:#c3cfdc;--sig:#ffcc00;--on-sig:#0e2a47;--card:#fff;--sunk:#f3f5f8;--fg:#13263b;--mut:#5a6b7e;--line:#dde3ea;--rule:#0e2a47;--ok:#1a7f37;--warn:#946300;--bad:#c4202b;font:16px/1.45 Overpass,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--fg)} .ds-bd{font-size:11px;padding:1px 7px;border-radius:99px;border:1px solid var(--line);color:var(--mut);font-weight:500} .ds-acc{color:#fff;background:var(--shell);border-color:var(--shell);font-weight:700}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Departure Board",
+    "overview": "Places are destinations. The Print page reads like a station board: every printer is one row in a fixed column rhythm (place, printer, status, address), scanned at a glance, and the one you are leaving from sits on a yellow band. The shell is transit signage: a deep navy bar with white lettering, a daylight-white ground, and a single signal colour that marks only what you chose and the act of sending it.\n\nThe system is calm, dense and literal. Status is said in words and in state colour, never decoration. Depth comes from the navy shell and the navy send panel against the white ground, plus row rules; there are no shadows. Motion appears once, where a departure board would move: a status that just changed rolls in like a flap and holds its highlight with what it was and how long ago it changed.\n\nThis is the shipped Print tab. Jobs, Usage and Settings share the shell, tokens and type but still use the earlier stacked-card layout; they are not yet redesigned. The connector's desktop window (`connector/printrelay_connector/assets/desktop.html`) still carries the old blue look and is not yet aligned with this system.",
+    "keyCharacteristics": [
+      "Navy signage shell (#0e2a47) in both light and dark mode.",
+      "One signal colour, transit yellow, for the chosen destination, the Print/Queue action and the active-tab underline.",
+      "Printers as a ruled board, not cards: column headers over a 2px navy rule, 1px hairlines between rows.",
+      "Overpass, a highway-signage face, for everything, with tabular figures on by default.",
+      "State colour (green, amber, red, grey) only on status.",
+      "Flat: no shadows; depth from navy surfaces and rules."
+    ],
+    "rules": [
+      {
+        "name": "The Single Signal Rule",
+        "body": "Transit yellow marks exactly three things: the chosen destination row, the Print/Queue action, and the active tab. Nothing else is painted yellow; its rarity is what makes the chosen place findable in one glance.",
+        "section": "colors"
+      },
+      {
+        "name": "The Status-Only Tone Rule",
+        "body": "Green, amber, red and grey appear only on printer and job status (and the warnings that explain a status). They are never decoration, never buttons, never brand.",
+        "section": "colors"
+      },
+      {
+        "name": "The Navy Shell Rule",
+        "body": "The app bar and send panel are Shell Navy in both modes; dark mode darkens the ground around the shell, not the shell itself.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Face Rule",
+        "body": "Overpass for every role. Never introduce a second display face.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Rule",
+        "body": "Figures are tabular everywhere (`font-variant-numeric: tabular-nums` on the body), so status times and counts don't jitter as they tick.",
+        "section": "typography"
+      },
+      {
+        "name": "The Rules-Not-Shadows Rule",
+        "body": "Separate with a 2px navy rule under headers and 1px hairlines between rows. If something needs to stand out, change its tone, not its elevation.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** keep transit yellow (#ffcc00) to the selected destination row, the Print/Queue action and the active-tab underline.",
+      "**Do** list printers and other destinations as a ruled board with one shared column grid and a 2px navy header rule.",
+      "**Do** say status in words next to its dot, in the status tone, and say offline or needs-attention in the board and the send panel before Print is pressed.",
+      "**Do** mark a status change with a tint from its own tone, \"was X ∙ changed N s ago\", one roll-in, and no motion under reduced-motion.",
+      "**Do** keep the shell Shell Navy (#0e2a47) in dark mode, on a near-black ground (#070d14).",
+      "**Do** keep the board's column grid down to 641px and stack rows only on phones; pin the send panel as a bottom bar at ≤980px.",
+      "**Do** use Overpass with tabular figures for every role."
+    ],
+    "donts": [
+      "**Don't** paint any other surface, link, icon or highlight transit yellow.",
+      "**Don't** use green, amber, red or grey for anything but status.",
+      "**Don't** put the printer list inside stacked cards on the Print surface.",
+      "**Don't** add drop shadows for elevation; change tone or add a rule instead.",
+      "**Don't** add a second typeface beyond the monospace used for tokens and codes."
+    ]
+  }
+}
