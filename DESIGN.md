@@ -169,7 +169,7 @@ Places are destinations. The Print page reads like a station board: every printe
 
 The system is calm, dense and literal. Status is said in words and in state colour, never decoration. Depth comes from the navy shell and the navy send panel against the white ground, plus row rules; there are no shadows. Motion appears once, where a departure board would move: a status that just changed rolls in like a flap and holds its highlight with what it was and how long ago it changed.
 
-This is the shipped Print tab. Jobs, Usage and Settings share the shell, tokens and type but still use the earlier stacked-card layout; they are not yet redesigned. The connector's desktop window (`connector/printrelay_connector/assets/desktop.html`) still carries the old blue look and is not yet aligned with this system.
+This is the shipped Print tab. Jobs, Usage and Settings share the shell, tokens and type but still use the earlier stacked-card layout; they are not yet redesigned. The connector's desktop window (`connector/printrelay_connector/assets/desktop.html`) follows this system as of v1.3.0: the same navy shell with yellow tab underline, self-hosted Overpass, ruled boards for its own printers and for every printer on the account, the Print tab's yellow destination band and navy send panel, and the same status words. Its first-run screen sits on the navy ground like the web sign-in.
 
 **Key Characteristics:**
 - Navy signage shell (#0e2a47) in both light and dark mode.

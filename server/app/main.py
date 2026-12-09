@@ -40,7 +40,7 @@ except ImportError:  # page counting is optional
     PdfReader = None
 from fastapi.staticfiles import StaticFiles
 
-VERSION = "1.2.0"
+VERSION = "1.3.0"
 log = logging.getLogger("printrelay")
 logging.basicConfig(level=os.environ.get("LOG_LEVEL", "INFO"), format="%(asctime)s %(levelname)s %(message)s")
 
