@@ -35,6 +35,14 @@ header :focus-visible{outline-color:var(--sig)}
 main{max-width:1240px;margin:0 auto;padding:28px 24px 96px}
 #tab-jobs,#tab-usage,#tab-settings{max-width:860px;margin:0 auto}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-bottom:16px}
+/* Jobs, Usage and Settings: sections are separated by the board's rules, not boxes. */
+.sect{margin:0 0 44px}
+.sect>h2{font-size:20px;padding-bottom:10px;border-bottom:2px solid var(--rule);margin:0 0 14px;min-height:46px}
+.sect>h2 .btn{font-size:14px}
+.tab-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 20px}
+.tab-head .page-title{margin:0;flex:1}
+.loc-head{font-size:16px;font-weight:700;margin:20px 0 2px}
+.loc-head:first-child{margin-top:4px}
 h2{font-size:18px;font-weight:700;color:var(--fg);margin:0 0 12px;display:flex;align-items:center;gap:8px}
 h2 .sp{flex:1}
 h3{font-size:14px;margin:14px 0 6px;display:flex;align-items:center;gap:8px}
@@ -94,7 +102,7 @@ body.dragging .doc{border-color:var(--rule);border-style:solid;background:color-
 .st.ok{color:var(--ok)}.st.warn{color:var(--warn)}.st.bad{color:var(--bad)}.st.off{color:var(--mut)}
 .st .dot{background:currentColor}
 .st-cell{align-self:stretch;display:flex;flex-direction:column;justify-content:center;gap:2px;padding:0 10px;margin-left:-10px;border-radius:4px}
-.chg-was{font-size:12.5px;color:var(--fg)}.chg-was s{text-decoration-thickness:1px}
+.chg-was{font-size:14px;color:var(--fg)}.chg-was s{text-decoration-thickness:1px}
 .pr.chg .st-cell{background:color-mix(in srgb,currentColor 11%,transparent)}
 .pr.chg .st-cell.t-ok{color:var(--ok)}.pr.chg .st-cell.t-warn{color:var(--warn)}.pr.chg .st-cell.t-bad{color:var(--bad)}.pr.chg .st-cell.t-off{color:var(--mut)}
 /* A changed status rolls in once, like a board flap. */
@@ -132,7 +140,7 @@ body.dragging .doc{border-color:var(--rule);border-style:solid;background:color-
 .send .btn.go{width:100%;min-height:56px;font-size:20px}
 .send .btn.go:disabled{opacity:1;background:color-mix(in srgb,var(--shell-fg) 14%,var(--shell));border-color:transparent;color:var(--shell-mut)}
 .send :focus-visible{outline-color:var(--sig)}
-.send .hint{font-size:13px;color:var(--shell-mut);text-align:center;margin:10px 0 0}
+.send .hint{font-size:14px;color:var(--shell-mut);text-align:center;margin:10px 0 0}
 .send-foot{font-size:14px;color:var(--mut);margin:14px 2px 0}
 @media (max-width:980px){
   main{padding:20px 16px 150px}
@@ -145,8 +153,8 @@ body.dragging .doc{border-color:var(--rule);border-style:solid;background:color-
   .send-col{position:static}
   .send{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:6;border-radius:0;padding:12px 16px calc(env(safe-area-inset-bottom) + 12px);display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 14px}
   .send .k,.send .file,.send dl,.send .hint,.send .addr{display:none}
-  .send .state{grid-column:1;margin:0;font-size:13px;color:var(--shell-mut)}
-  .send .dest{grid-column:1;font-size:17px;line-height:1.2;margin:0;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+  .send .state{grid-column:1;margin:0;font-size:14px;color:var(--shell-mut)}
+  .send .dest{grid-column:1;font-size:18px;line-height:1.2;margin:0;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
   .send .btn.go{grid-column:2;grid-row:1/3;width:auto;min-height:52px;min-width:120px;font-size:18px;padding:0 22px}
   .send-foot{display:none}
   .board-head .board-meta{order:3;flex-basis:100%}
@@ -155,51 +163,64 @@ body.dragging .doc{border-color:var(--rule);border-style:solid;background:color-
 @media (max-width:640px){header{padding:0 12px;gap:0 14px}.who span:not(.av){display:none}nav button{padding:0 9px}
   .cols{display:none}
   .pr{grid-template-columns:44px auto minmax(0,1fr);grid-template-areas:"m nm nm" "m pl st";row-gap:2px;column-gap:0;min-height:68px}
-  .pr .mark{grid-area:m}.pr .nm{grid-area:nm;font-size:19px}.pr .place{grid-area:pl;font-size:14px}.pr .st-cell{grid-area:st;margin:0;padding:1px 6px;justify-self:start;min-width:0}
+  .pr .mark{grid-area:m}.pr .nm{grid-area:nm;font-size:20px}.pr .place{grid-area:pl;font-size:14px}.pr .st-cell{grid-area:st;margin:0;padding:1px 6px;justify-self:start;min-width:0}
   .pr .place::after{content:"∙";margin:0 6px;color:var(--mut)}
   .pr.sel .place::after{color:var(--on-sig)}
   .st{font-size:14px}
   /* The strip itself is the file button, so its "Change file" label is read out but not drawn. */
   .doc-act{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-  .doc-nm{font-size:17px;white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+  .doc-nm{font-size:18px;white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
   .send .btn.go .lg{display:none}
 }
 .send .btn.go .sm{display:none}
 @media (max-width:640px){.send .btn.go .sm{display:inline}}
 .dot{width:9px;height:9px;border-radius:50%;flex:none;background:var(--mut)}
 .dot.idle,.dot.done,.dot.on{background:var(--ok)}.dot.printing,.dot.dispatched,.dot.queued{background:var(--warn)}.dot.stopped,.dot.failed{background:var(--bad)}
-.badge{font-size:11px;padding:1px 7px;border-radius:99px;border:1px solid var(--line);color:var(--mut);font-weight:500}
+.badge{font-size:12px;padding:1px 8px;border-radius:99px;border:1px solid var(--line);color:var(--mut);font-weight:500}
 .badge.acc{color:var(--on-pri);background:var(--pri);border-color:var(--pri);font-weight:700}
-.job{display:flex;gap:10px;align-items:flex-start;padding:11px 0;border-top:1px solid var(--line)}
-.job:first-child{border-top:0}
-.job .t{font-weight:600;word-break:break-word}.job .m{font-size:12.5px;color:var(--mut)}
-.job .acts{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-details summary{cursor:pointer;color:var(--mut);font-size:13px;margin-top:12px}
-.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 18px);transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:.2s;pointer-events:none;max-width:90vw;z-index:9}
+#jobs{border-top:2px solid var(--rule)}
+.job{display:flex;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.job .t{font-size:18px;font-weight:600;word-break:break-word;line-height:1.25}
+.job .m{font-size:14px;color:var(--mut);margin-top:2px}.job .m .st{display:inline-flex;font-size:14px;margin-right:2px}
+.meta{display:flex;flex-wrap:wrap;align-items:center;column-gap:6px}
+.meta>span:not(:last-child)::after{content:"∙";margin-left:6px;color:var(--mut);font-weight:400}
+@media (max-width:640px){.job{flex-wrap:wrap;row-gap:10px}.job>div:first-child{flex:1 1 100%}.job .acts{margin-left:0;max-width:none;justify-content:flex-start}}
+.pa-def{min-width:152px;text-align:center;justify-content:center}
+.icon-btn{padding:0;width:40px;height:40px}.icon-btn svg{display:block}
+.job .acts{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;flex:none;max-width:60%}
+#jobs>.muted{padding:16px 0}
+details summary{cursor:pointer;color:var(--mut);font-size:14px;font-weight:600;margin-top:12px}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 18px);transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:var(--r);font-size:14px;opacity:0;transition:.2s;pointer-events:none;max-width:90vw;z-index:9}
 .toast.on{opacity:1}
-.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;word-break:break-all;background:var(--bg);border:1px solid var(--line);padding:8px 10px;border-radius:8px}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px;word-break:break-all;background:var(--sunk);border:1px solid var(--line);padding:8px 10px;border-radius:6px}
+.mono.inl{padding:1px 5px;white-space:nowrap;word-break:normal;font-size:13.5px}
 pre.mono{white-space:pre-wrap;margin:6px 0}
 .hide{display:none!important}
-.muted{color:var(--mut);font-size:13px}
-.login{max-width:360px;margin:12vh auto;padding:0 14px}
+.muted{color:var(--mut);font-size:14px}
+.login{max-width:380px;margin:12vh auto;padding:0 14px}
+html:has(#login:not(.hide)),body:has(#login:not(.hide)){background:var(--shell)}
+.login .card{padding:26px 26px 24px;border-color:transparent}
+.login .btn.primary{min-height:48px}
 .item{padding:12px 0;border-top:1px solid var(--line)}
 .item:first-child{border-top:0;padding-top:0}
 .item-row{display:flex;align-items:center;gap:10px}
 .item-row .grow{flex:1;min-width:0}
-.panel{margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
-.panel input,.panel select{background:var(--card)}
+.panel{margin-top:10px;padding:14px 16px;border:1px solid var(--line);border-radius:var(--r);background:var(--sunk)}
+.panel input,.panel select,.panel .mono{background:var(--card)}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
-.seg button{border:0;background:none;color:var(--mut);padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
+.seg button{border:0;background:none;color:var(--mut);padding:8px 14px;font:inherit;font-size:14px;font-weight:600;cursor:pointer;min-height:40px}
+.seg button:hover{color:var(--fg)}
 .seg button.on{background:var(--pri);color:var(--on-pri)}
-table{width:100%;border-collapse:collapse;font-size:14px}
-th,td{text-align:left;padding:8px 6px;border-top:1px solid var(--line)}
-th{color:var(--mut);font-weight:600;font-size:13px;border-top:0}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:12px 6px;border-top:1px solid var(--line)}
+th{color:var(--fg);font-weight:700;font-size:12px;letter-spacing:.06em;text-transform:uppercase;border-top:0;border-bottom:2px solid var(--rule);padding-bottom:8px}
+tr:first-child+tr td{border-top:0}
 td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
-.stat{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
-.stat b{display:block;font-size:22px}
-.stat span{font-size:12px;color:var(--mut)}
-.users-pick{max-height:200px;overflow:auto;border:1px solid var(--line);border-radius:9px;padding:4px 10px;background:var(--card)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);margin:8px 0 28px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.stat{padding:14px 16px 14px 0}.stat+.stat{border-left:1px solid var(--line);padding-left:16px}
+.stat b{display:block;font-size:30px;line-height:1.1}
+.stat span{font-size:14px;color:var(--mut)}
+.users-pick{max-height:200px;overflow:auto;border:1px solid var(--line);border-radius:6px;padding:4px 10px;background:var(--card)}
 </style>
 </head>
 <body>
@@ -271,10 +292,10 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 
   <!-- JOBS -->
   <section id="tab-jobs" class="hide">
-    <div class="card">
-      <h2>Jobs <span class="sp"></span>
-        <span class="seg admin" id="jobScope"><button data-s="mine" class="on">Mine</button><button data-s="all">Everyone</button></span>
-      </h2>
+    <div>
+      <div class="tab-head"><h2 class="page-title">Jobs</h2>
+        <span class="seg admin" id="jobScope" role="group" aria-label="Whose jobs"><button data-s="mine" class="on">Mine</button><button data-s="all">Everyone</button></span>
+      </div>
       <div class="row admin hide" id="jobFilters" style="margin-bottom:8px">
         <select id="jobUser"><option value="">All people</option></select>
         <select id="jobLoc"><option value="">All locations</option></select>
@@ -285,19 +306,19 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 
   <!-- USAGE (admin) -->
   <section id="tab-usage" class="hide">
-    <div class="card">
-      <h2>Usage</h2>
+    <div class="sect">
+      <div class="tab-head"><h2 class="page-title">Usage</h2></div>
       <div class="row">
         <div><label>From</label><input type="date" id="uFrom"></div>
         <div><label>To</label><input type="date" id="uTo"></div>
       </div>
       <div class="btns" style="align-items:center">
-        <span class="seg" id="uGroup"><button data-g="user" class="on">By person</button><button data-g="location">By location</button><button data-g="printer">By printer</button></span>
+        <span class="seg" id="uGroup" role="group" aria-label="Group by"><button data-g="user" class="on">By person</button><button data-g="location">By location</button><button data-g="printer">By printer</button></span>
         <span class="sp" style="flex:1"></span>
         <a class="btn small" id="uCsv" href="#">Download CSV</a>
       </div>
     </div>
-    <div class="card">
+    <div>
       <div class="stats" id="uStats"></div>
       <div id="uTable"></div>
       <p class="muted" style="margin:10px 0 0">Pages = document pages × selected range × copies, for completed jobs. Counted for PDFs and images; other formats are tallied as jobs only.</p>
@@ -306,7 +327,8 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 
   <!-- SETTINGS -->
   <section id="tab-settings" class="hide">
-    <div class="card">
+    <div class="tab-head"><h2 class="page-title">Settings</h2></div>
+    <div class="sect">
       <h2>Your account</h2>
       <div class="muted" id="whoami"></div>
       <details><summary>Change password</summary>
@@ -314,37 +336,37 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
         <label>New password (8+ characters)</label><input type="password" id="pwNew" autocomplete="new-password">
         <div class="btns"><button class="btn primary small" id="pwSave">Update password</button></div></div>
       </details>
-      <div class="btns"><button class="btn danger small" id="logout">Sign out</button><a class="btn small" href="/api/docs" target="_blank">API docs</a></div>
+      <div class="btns"><button class="btn small" id="logout">Sign out</button><a class="btn small" href="/api/docs" target="_blank">API docs</a></div>
     </div>
 
-    <div class="card">
+    <div class="sect">
       <h2>Phones &amp; tablets <span class="sp"></span><button class="btn small" id="pairBtn">Connect a phone</button></h2>
-      <p class="muted" style="margin-top:0">Print from your iPhone's share sheet and Shortcuts, or from any Android app's Share and Print menus. Install the PrintRelay app, then scan this code with the phone's camera.</p>
+      <p class="muted" style="margin-top:0">Print from your iPhone's share sheet and Shortcuts, or from any Android app's Share and Print menus. Install the PrintRelay app, then choose Connect a phone and scan the code it shows with the phone's camera.</p>
       <div id="pairPanel" class="panel hide"></div>
     </div>
 
-    <div class="card admin">
+    <div class="sect admin">
       <h2>Locations <span class="sp"></span><button class="btn small" id="newLocBtn">+ Add location</button></h2>
       <p class="muted" style="margin-top:0">Each location (office, home, Mom's house…) runs one connector next to its printers. Install the connector app there (Windows, Mac, Linux or Docker) — it only makes outbound connections, so there's nothing to port-forward.</p>
       <div id="newLoc" class="panel hide"></div>
       <div id="locations"></div>
     </div>
 
-    <div class="card admin">
+    <div class="sect admin">
       <h2>People <span class="sp"></span><button class="btn small" id="newUserBtn">+ Add person</button></h2>
       <p class="muted" style="margin-top:0"><b>Admins</b> see everything and manage settings. <b>Members</b> print to open locations plus any restricted ones they're given, and only see their own jobs.</p>
       <div id="newUser" class="panel hide"></div>
       <div id="users"></div>
     </div>
 
-    <div class="card admin">
+    <div class="sect admin">
       <h2>Printers</h2>
       <div id="printerAdmin"></div>
     </div>
 
-    <div class="card">
+    <div class="sect">
       <h2>API tokens</h2>
-      <p class="muted" style="margin-top:0">For iOS Shortcuts and scripts. Jobs sent with a token are logged under your name. Send <span class="mono" style="padding:1px 5px">Authorization: Bearer &lt;token&gt;</span> to <span class="mono" style="padding:1px 5px">POST /api/jobs</span>.</p>
+      <p class="muted" style="margin-top:0">For iOS Shortcuts and scripts. Jobs sent with a token are logged under your name. Send <span class="mono inl">Authorization: Bearer &lt;token&gt;</span> to <span class="mono inl">POST /api/jobs</span>.</p>
       <div id="tokens"></div>
       <div style="display:flex;gap:8px;margin-top:12px"><input id="tokName" placeholder="Name, e.g. iPhone Shortcut"><button class="btn" id="addTok">Create</button></div>
       <div id="tokNew" class="hide" style="margin-top:12px"></div>
@@ -639,14 +661,15 @@ async function loadJobs() {
       ? `${j.location_label || pr.connector.name} is offline. This will print when it reconnects.` : null;
     const meta = [label, showUser ? (j.username || '—') : null, `${j.printer_label || '?'}${j.location_label ? ' at ' + j.location_label : ''}`,
       ago(j.created_at), j.pages ? j.pages + ' pg' : (j.options.copies > 1 ? '×' + j.options.copies : null)].filter(Boolean);
-    return `<div class="job"><span class="dot ${esc(j.state)}" style="margin-top:6px"></span>
+    const tone = { queued: 'warn', dispatched: 'warn', printing: 'warn', done: 'ok', failed: 'bad' }[j.state] || 'off';
+    return `<div class="job">
       <div style="min-width:0"><div class="t">${esc(j.title)}</div>
-      <div class="m">${meta.map(esc).join(' ∙ ')}</div>
+      <div class="m meta"><span class="st ${tone}"><span class="dot" aria-hidden="true"></span>${esc(meta[0])}</span>${meta.slice(1).map(x => `<span>${esc(x)}</span>`).join('')}</div>
       ${j.message ? `<div class="m">${esc(j.message)}</div>` : ''}${waitNote ? `<div class="m">${esc(waitNote)}</div>` : ''}</div>
       <div class="acts">
         ${active && !j.cancel_requested ? `<button class="btn small danger" data-cancel="${j.id}">Cancel</button>` : ''}
         ${!active && j.file_available ? `<button class="btn small" data-reprint="${j.id}">Reprint</button><a class="btn small" href="/api/jobs/${j.id}/file" target="_blank">View</a>` : ''}
-        ${!active ? `<button class="btn small" data-del="${j.id}" title="Remove">✕</button>` : ''}
+        ${!active ? `<button class="btn small icon-btn" data-del="${j.id}" title="Remove from history" aria-label="Remove ${esc(j.title)} from history"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2.5 4.5h11M6 4.5V3h4v1.5M4 4.5l.7 9h6.6l.7-9"/></svg></button>` : ''}
       </div></div>`;
   }).join('');
   box.querySelectorAll('[data-cancel]').forEach(b => b.onclick = async () => { await api(`/api/jobs/${b.dataset.cancel}/cancel`, { method: 'POST' }); loadJobs(); });
@@ -758,9 +781,9 @@ $('#newLocBtn').onclick = () => {
 };
 function renderLocations() {
   $('#locations').innerHTML = locsCache.length ? locsCache.map(l => `<div class="item" data-loc="${l.id}">
-    <div class="item-row"><span class="dot ${l.online ? 'on' : ''}"></span>
-      <div class="grow"><div><b>${esc(l.name)}</b> ${l.restricted ? `<span class="badge">restricted ∙ ${l.users.length}</span>` : '<span class="badge">everyone</span>'}</div>
-      <div class="muted">${l.online ? 'online' : 'offline'} ∙ ${l.printers} printer(s)${l.address ? ' ∙ ' + esc(l.address) : ''} ∙ ${l.hostname ? esc(l.hostname) + ' ∙ seen ' + ago(l.last_seen) : 'connector never connected'}</div></div>
+    <div class="item-row">
+      <div class="grow"><div><b>${esc(l.name)}</b> ${l.restricted ? `<span class="badge">restricted ∙ ${l.users.length} ${l.users.length === 1 ? 'person' : 'people'}</span>` : '<span class="badge">everyone</span>'}</div>
+      <div class="muted meta"><span class="st ${l.online ? 'ok' : 'off'}" style="display:inline-flex;font-size:14px"><span class="dot" aria-hidden="true"></span>${l.online ? 'Online' : 'Offline'}</span><span>${l.printers} ${l.printers === 1 ? 'printer' : 'printers'}</span>${l.address ? `<span>${esc(l.address)}</span>` : ''}${l.hostname ? `<span>${esc(l.hostname)}</span><span>seen ${ago(l.last_seen)}</span>` : '<span>connector never connected</span>'}</div></div>
       <button class="btn small" data-edit>Edit</button></div>
     <div class="panel hide" data-panel></div></div>`).join('') : '<div class="muted">No locations yet. Add one for each place that has printers.</div>';
   $$('#locations [data-loc]').forEach(el => {
@@ -827,9 +850,9 @@ function renderUsers() {
 function renderPrinterAdmin(prs) {
   const groups = {};
   prs.forEach(p => (groups[p.connector.id] ||= { c: p.connector, list: [] }).list.push(p));
-  $('#printerAdmin').innerHTML = prs.length ? Object.values(groups).map(g => `<div class="loc-head">${esc(g.c.name)}</div>` + g.list.map(p => `<div class="item-row" style="padding:6px 0"><span class="dot ${esc(p.state)}"></span>
-    <div class="grow"><input value="${esc(p.display_name)}" data-rename="${p.id}" style="padding:6px 8px"><div class="muted" style="margin-top:3px">${esc(p.name)}${p.hidden ? ' ∙ hidden' : ''}</div></div>
-    <button class="btn small" data-default="${p.id}" ${p.is_default ? 'disabled' : ''}>${p.is_default ? 'Default' : 'Default for all'}</button>
+  $('#printerAdmin').innerHTML = prs.length ? Object.values(groups).map(g => `<div class="loc-head">${esc(g.c.name)}</div>` + g.list.map(p => `<div class="item-row" style="padding:8px 0">
+    <div class="grow"><input value="${esc(p.display_name)}" data-rename="${p.id}" aria-label="Name for ${esc(p.name)}" style="padding:7px 10px"><div class="muted meta" style="margin-top:4px"><span class="st ${stTone(p)}" style="display:inline-flex;font-size:14px"><span class="dot" aria-hidden="true"></span>${esc(prStatus(p))}</span><span>${esc(p.name)}</span>${p.hidden ? '<span>hidden</span>' : ''}</div></div>
+    ${p.is_default ? '<span class="pa-def" style="display:inline-flex"><span class="badge acc">Default for all</span></span>' : `<button class="btn small pa-def" data-default="${p.id}">Make default for all</button>`}
     <button class="btn small" data-hide="${p.id}" data-h="${p.hidden ? 0 : 1}">${p.hidden ? 'Show' : 'Hide'}</button></div>`).join('')).join('')
     : '<div class="muted">Printers appear here once a location\'s connector reports them.</div>';
   $$('[data-rename]').forEach(i => i.onchange = async () => { await post('/api/printers/' + i.dataset.rename, { display_name: i.value }, 'PATCH'); toast('Renamed'); });
@@ -860,9 +883,9 @@ $('#pairBtn').onclick = async () => {
     const dl = [r.downloads.ios ? `<a class="btn small" href="${esc(r.downloads.ios)}" target="_blank">iPhone app</a>` : '',
                 `<a class="btn small" href="${esc(r.downloads.android)}">Android app (.apk)</a>`].join('');
     p.innerHTML = `<div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap">
-      <div style="background:#fff;padding:10px;border-radius:12px;width:212px;height:212px">${qr.createSvgTag({ cellSize: 5, margin: 0, scalable: true })}</div>
+      <div style="background:#fff;padding:10px;border-radius:var(--r);width:212px;height:212px">${qr.createSvgTag({ cellSize: 5, margin: 0, scalable: true })}</div>
       <div style="flex:1;min-width:200px"><div class="muted">Or type this code in the app:</div>
-      <div class="mono" style="font-size:24px;letter-spacing:.12em;margin:6px 0;display:inline-block">${esc(r.code)}</div>
+      <div class="mono" style="font-size:26px;letter-spacing:.12em;margin:6px 0;display:inline-block">${esc(r.code)}</div>
       <div class="muted">Server: <b>${esc(r.server)}</b></div>
       <div class="muted" id="pairLeft" style="margin-top:6px"></div>
       <div class="btns">${dl}</div></div></div>`;
