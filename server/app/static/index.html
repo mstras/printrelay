@@ -17,7 +17,7 @@
 :root{--shell:#0e2a47;--shell-fg:#fff;--shell-mut:#c3cfdc;--bg:#fff;--card:#fff;--sunk:#f3f5f8;--fg:#13263b;--mut:#5a6b7e;--line:#dde3ea;--rule:#0e2a47;
   --acc:#0e2a47;--acc-ink:#0e2a47;--pri:#0e2a47;--on-pri:#fff;--sig:#ffcc00;--on-sig:#0e2a47;--ok:#1a7f37;--warn:#946300;--bad:#c4202b;--r:8px;
   --font:"Overpass",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-@media (prefers-color-scheme:dark){:root{--shell:#0a1828;--shell-fg:#f2f6fa;--shell-mut:#a9b8c8;--bg:#0d1520;--card:#122030;--sunk:#0f1a27;--fg:#e8eef5;--mut:#9aaabb;--line:#25364a;--rule:#5d7591;
+@media (prefers-color-scheme:dark){:root{--shell:#0e2a47;--shell-fg:#f2f6fa;--shell-mut:#b3c2d2;--bg:#070d14;--card:#0d1621;--sunk:#111c29;--fg:#e8eef5;--mut:#9aaabb;--line:#25364a;--rule:#5d7591;
   --acc:#8fb6ff;--acc-ink:#8fb6ff;--pri:#d7e4f2;--on-pri:#0e2a47;--ok:#3fb950;--warn:#d9a43a;--bad:#ff6b6b}}
 a{color:var(--acc-ink);text-underline-offset:3px}
 ::selection{background:var(--sig);color:var(--on-sig)}
@@ -41,7 +41,7 @@ h3{font-size:14px;margin:14px 0 6px;display:flex;align-items:center;gap:8px}
 h3:first-child{margin-top:0}
 label{display:block;font-size:14px;font-weight:600;color:var(--mut);margin:12px 0 5px}
 input,select{width:100%;padding:10px 11px;border:1px solid var(--line);border-radius:6px;background:var(--sunk);color:var(--fg);font:inherit}
-input[type=checkbox],input[type=radio]{width:auto}
+input[type=checkbox],input[type=radio]{width:auto;accent-color:var(--rule)}
 ::placeholder{color:var(--mut);opacity:1}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -57,20 +57,21 @@ input[type=checkbox],input[type=radio]{width:auto}
 .linkbtn:hover{color:var(--fg)}
 .btn.danger{color:var(--bad)}
 .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.print{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:40px;align-items:start}
+.print{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:32px;align-items:start}
 .page-title{font-size:30px;font-weight:700;margin:0 0 20px;line-height:1.1}
 /* Document strip: the whole strip is the file button; drops land anywhere on the page. */
 .doc{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:var(--r);padding:8px 12px 8px 8px;background:var(--card)}
 #dropText{flex:1;min-width:0;display:flex;align-items:center;gap:14px}
 .drop{flex:1;min-width:0;display:flex;align-items:center;gap:14px;text-align:left;background:none;border:0;border-radius:6px;padding:8px;font:inherit;color:var(--fg);cursor:pointer}
 .drop:hover .doc-act{text-decoration-color:currentColor}
+.doc-ic.add{border:0;padding:0;display:block}.doc-ic.add svg{display:block}
 .doc-ic{width:34px;height:42px;flex:none;border:1.5px solid var(--rule);border-radius:3px;display:grid;align-items:end;justify-items:center;padding-bottom:4px;font-size:9px;font-weight:700;color:var(--fg)}
 .doc-tx{min-width:0;flex:1}
 .doc-nm{display:block;font-size:18px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .doc-sub{display:block;font-size:14px;color:var(--mut)}
 .doc-act{font-weight:700;font-size:15px;white-space:nowrap;border:1px solid var(--line);border-radius:6px;padding:7px 12px}
 .doc.empty{border-style:dashed;border-width:2px;border-color:color-mix(in srgb,var(--rule) 35%,var(--line))}
-body.dragging .doc{border-color:var(--rule);border-style:solid;background:color-mix(in srgb,var(--sig) 22%,var(--card))}
+body.dragging .doc{border-color:var(--rule);border-style:solid;background:color-mix(in srgb,var(--rule) 9%,var(--card))}
 /* The board: one fixed column rhythm, like a station's departures. */
 .board-head{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px;margin:30px 0 8px}
 .board-head .btn{white-space:nowrap;align-self:center}
@@ -78,26 +79,33 @@ body.dragging .doc{border-color:var(--rule);border-style:solid;background:color-
 .board-head .sp{flex:1}
 .board-meta{font-size:14px;color:var(--mut)}
 .board{border:0;margin:0;padding:0;min-width:0}
-.cols,.pr{display:grid;grid-template-columns:48px minmax(104px,.7fr) minmax(0,1.4fr) minmax(200px,1.3fr) minmax(0,.9fr);align-items:center;column-gap:12px}
-.cols{font-size:13px;font-weight:600;color:var(--mut);padding:0 0 8px;border-bottom:2px solid var(--rule)}
+.cols,.pr{display:grid;grid-template-columns:44px minmax(100px,.6fr) minmax(0,1.3fr) minmax(0,1.6fr) 150px;align-items:center;column-gap:12px}
+.cols{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--fg);padding:0 0 8px;border-bottom:2px solid var(--rule)}
 .cols span:last-child{text-align:right}
 .pr{min-height:72px;padding:10px 12px 10px 0;margin:0;font-size:inherit;color:var(--fg);border-bottom:1px solid var(--line);cursor:pointer;transition:background-color .2s ease-out}
 .pr:hover{background:var(--sunk)}
 .pr .mark{justify-self:center;width:20px;height:20px;border-radius:50%;border:2px solid currentColor;display:grid;place-items:center}
 .pr.sel .mark::after{content:'';width:10px;height:10px;border-radius:50%;background:currentColor}
-.pr .place{font-size:16px;color:var(--mut)}
-.pr .nm{font-size:22px;font-weight:600;line-height:1.2;display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0}
-.pr .addr{font-size:14px;color:var(--mut);text-align:right}
+.pr .place{font-size:16px;font-weight:700;color:var(--fg)}
+.pr .nm{font-size:21px;font-weight:600;line-height:1.2;display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0}
+.pr .nm .badge{white-space:nowrap}
+.pr .addr{font-size:14px;color:var(--mut);text-align:right;white-space:nowrap}
 .st{display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px}
 .st.ok{color:var(--ok)}.st.warn{color:var(--warn)}.st.bad{color:var(--bad)}.st.off{color:var(--mut)}
 .st .dot{background:currentColor}
 .st-cell{align-self:stretch;display:flex;flex-direction:column;justify-content:center;gap:2px;padding:0 10px;margin-left:-10px;border-radius:4px}
-.chg-was{font-size:12.5px;color:var(--mut)}.chg-was s{text-decoration-thickness:1px}
-.pr.chg .st-cell{background:color-mix(in srgb,var(--sig) 18%,transparent)}
+.chg-was{font-size:12.5px;color:var(--fg)}.chg-was s{text-decoration-thickness:1px}
+.pr.chg .st-cell{background:color-mix(in srgb,currentColor 11%,transparent)}
+.pr.chg .st-cell.t-ok{color:var(--ok)}.pr.chg .st-cell.t-warn{color:var(--warn)}.pr.chg .st-cell.t-bad{color:var(--bad)}.pr.chg .st-cell.t-off{color:var(--mut)}
+/* A changed status rolls in once, like a board flap. */
+@keyframes flap{from{transform:perspective(300px) rotateX(-80deg);opacity:.2}to{transform:none;opacity:1}}
+.pr.flap .st-cell{animation:flap .5s cubic-bezier(.16,1,.3,1);transform-origin:50% 0}
+@media (prefers-reduced-motion:reduce){.pr.flap .st-cell{animation:none}}
 .pr.sel{background:var(--sig);color:var(--on-sig);border-bottom-color:var(--sig)}
 .pr.sel .place,.pr.sel .addr,.pr.sel .st,.pr.sel .chg-was{color:var(--on-sig)}
 .pr.sel.chg .st-cell{background:transparent}
 .pr.off .nm,.pr.off .place{color:var(--mut)}
+.pr.sel.off .nm,.pr.sel.off .place{color:var(--on-sig)}
 .pr:has(input:focus-visible){outline:3px solid var(--rule);outline-offset:-3px}
 .pr-note{margin-top:14px;padding:12px 14px;border-radius:6px;font-size:15px;line-height:1.45;color:var(--fg);border:1px solid color-mix(in srgb,var(--warn) 50%,transparent);background:color-mix(in srgb,var(--warn) 9%,var(--card))}
 .pr-note.missing{border-color:color-mix(in srgb,var(--bad) 45%,transparent);background:color-mix(in srgb,var(--bad) 7%,var(--card))}
@@ -130,27 +138,34 @@ body.dragging .doc{border-color:var(--rule);border-style:solid;background:color-
   main{padding:20px 16px 150px}
   .print{grid-template-columns:minmax(0,1fr);gap:0}
   .page-title{font-size:26px;margin-bottom:14px}
-  .cols{display:none}
-  .pr{grid-template-columns:44px auto minmax(0,1fr);grid-template-areas:"m nm nm" "m pl st";row-gap:2px;column-gap:0;min-height:68px}
-  .pr .mark{grid-area:m}.pr .nm{grid-area:nm;font-size:19px}.pr .place{grid-area:pl;font-size:14px}.pr .st-cell{grid-area:st;margin:0;padding:1px 6px;justify-self:start;min-width:0}
-  .pr .place::after{content:"∙";margin:0 6px;color:var(--mut)}
-  .pr.sel .place::after{color:var(--on-sig)}
-  .pr .addr{display:none}
-  .st{font-size:14px}
+  .cols,.pr{grid-template-columns:44px minmax(96px,.8fr) minmax(0,1.4fr) minmax(0,1.3fr)}
+  .cols span:last-child,.pr .addr{display:none}
+  html{scroll-padding-bottom:120px}
   /* Send panel becomes a bar pinned to the bottom, always one thumb away. */
   .send-col{position:static}
   .send{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:6;border-radius:0;padding:12px 16px calc(env(safe-area-inset-bottom) + 12px);display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 14px}
   .send .k,.send .file,.send dl,.send .hint,.send .addr{display:none}
   .send .state{grid-column:1;margin:0;font-size:13px;color:var(--shell-mut)}
-  .send .dest{grid-column:1;font-size:17px;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .send .dest{grid-column:1;font-size:17px;line-height:1.2;margin:0;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
   .send .btn.go{grid-column:2;grid-row:1/3;width:auto;min-height:52px;min-width:120px;font-size:18px;padding:0 22px}
   .send-foot{display:none}
   .board-head .board-meta{order:3;flex-basis:100%}
-  .doc-act{padding:5px 9px;font-size:14px}
-  .doc-nm{font-size:17px}
   .toast{bottom:calc(env(safe-area-inset-bottom) + 96px)}
 }
-@media (max-width:640px){header{padding:0 12px;gap:0 14px}.who span:not(.av){display:none}nav button{padding:0 9px}}
+@media (max-width:640px){header{padding:0 12px;gap:0 14px}.who span:not(.av){display:none}nav button{padding:0 9px}
+  .cols{display:none}
+  .pr{grid-template-columns:44px auto minmax(0,1fr);grid-template-areas:"m nm nm" "m pl st";row-gap:2px;column-gap:0;min-height:68px}
+  .pr .mark{grid-area:m}.pr .nm{grid-area:nm;font-size:19px}.pr .place{grid-area:pl;font-size:14px}.pr .st-cell{grid-area:st;margin:0;padding:1px 6px;justify-self:start;min-width:0}
+  .pr .place::after{content:"∙";margin:0 6px;color:var(--mut)}
+  .pr.sel .place::after{color:var(--on-sig)}
+  .st{font-size:14px}
+  /* The strip itself is the file button, so its "Change file" label is read out but not drawn. */
+  .doc-act{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .doc-nm{font-size:17px;white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+  .send .btn.go .lg{display:none}
+}
+.send .btn.go .sm{display:none}
+@media (max-width:640px){.send .btn.go .sm{display:inline}}
 .dot{width:9px;height:9px;border-radius:50%;flex:none;background:var(--mut)}
 .dot.idle,.dot.done,.dot.on{background:var(--ok)}.dot.printing,.dot.dispatched,.dot.queued{background:var(--warn)}.dot.stopped,.dot.failed{background:var(--bad)}
 .badge{font-size:11px;padding:1px 7px;border-radius:99px;border:1px solid var(--line);color:var(--mut);font-weight:500}
@@ -385,7 +400,7 @@ function tab(name) {
 
 // ---------- file picking (button, drop anywhere on the Print page, or paste)
 const fine = matchMedia('(pointer:fine)').matches, mac = /Mac|iP/.test(navigator.platform);
-const EMPTY_DROP = `<span class="doc-ic" aria-hidden="true">+</span><span class="doc-tx"><span class="doc-nm">Choose a file to print</span>
+const EMPTY_DROP = `<span class="doc-ic add" aria-hidden="true"><svg width="34" height="42" viewBox="0 0 34 42" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3.75 1.75h18.5l8 8v30.5h-26.5z" stroke-linejoin="round"/><path d="M22.25 1.75v8h8" stroke-linejoin="round"/><path d="M17 31V18m-5.5 5.5L17 18l5.5 5.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="doc-tx"><span class="doc-nm">Choose a file to print</span>
   <span class="doc-sub">${fine ? `Or drop it anywhere on this page, or paste with ${mac ? '⌘' : 'Ctrl'}+V. ` : ''}PDF, images, text and Office files</span></span>`;
 $('#dropText').innerHTML = EMPTY_DROP;
 const drop = $('#drop');
@@ -423,14 +438,17 @@ function updateBtn() {
   const btn = $('#printBtn'), p = printers.find(x => x.id === selected), prob = prProblem(p), note = $('#prNote');
   const hasFile = !!(chosenFile || pendingId);
   btn.disabled = !hasFile || !selected;
-  if (!btn.dataset.busy) btn.textContent = prob?.kind === 'offline' ? `Queue for ${p.connector.name}` : 'Print';
+  if (!btn.dataset.busy) {
+    if (prob?.kind === 'offline') { const full = `Queue for ${p.connector.name}`; btn.innerHTML = `<span class="lg">${esc(full)}</span><span class="sm" aria-hidden="true">Queue</span>`; btn.setAttribute('aria-label', full); }
+    else { btn.textContent = 'Print'; btn.removeAttribute('aria-label'); }
+  }
   if (note) {
     note.textContent = prob ? prob.note : '';
     note.className = 'pr-note' + (prob ? ' ' + prob.kind : ' hide');
   }
   // The send panel restates what will happen, and says what's missing while Print is unavailable.
   $('#sendState').textContent = !selected ? 'No printer available' : !hasFile ? 'Choose a file to print'
-    : prob?.kind === 'offline' ? `Waiting: ${p.connector.name} is offline` : prob ? 'Ready to send, with a warning' : 'Ready to send';
+    : prob?.kind === 'offline' ? 'Waiting: this place is offline' : prob ? 'Ready to send, with a warning' : 'Ready to send';
   $('#sendFile').textContent = chosenFile?.name || (pendingId ? $('#dropText .doc-nm')?.textContent : '') || 'No file chosen';
   $('#sendDest').textContent = p ? `${p.connector.name} ∙ ${p.display_name}` : 'No printer';
   $('#sendAddr').textContent = p?.connector.address || '';
@@ -485,7 +503,7 @@ async function loadPrinters() {
       <span class="mark" aria-hidden="true"></span>
       <span class="place">${esc(p.connector.name)}<span class="vh">,</span></span>
       <span class="nm">${esc(p.display_name)}${p.is_default ? ' <span class="badge acc">Default</span>' : ''}<span class="vh">,</span></span>
-      <span class="st-cell"><span class="st ${stTone(p)}"><span class="dot" aria-hidden="true"></span>${esc(st)}</span>${chg ? `<span class="chg-was">was <s>${esc(chg.was)}</s> ∙ changed ${esc(agoShort(chg.at))}</span>` : ''}</span>
+      <span class="st-cell t-${stTone(p)}"><span class="st ${stTone(p)}"><span class="dot" aria-hidden="true"></span>${esc(st)}</span>${chg ? `<span class="chg-was">was <s>${esc(chg.was)}</s> ∙ changed <span class="chg-ago" data-at="${chg.at}"></span></span>` : ''}</span>
       <span class="addr">${esc(p.connector.address || p.location || '')}</span>
     </label>`;
   }).join('');
@@ -496,6 +514,9 @@ async function loadPrinters() {
   if (html !== box._html) {
     const focused = document.activeElement?.name === 'printer' ? document.activeElement.value : null;
     box.innerHTML = html; box._html = html;
+    box.querySelectorAll('.chg-ago').forEach(el => { el.textContent = changedAgo(+el.dataset.at); });
+    const since = box._drawnAt || 0; box._drawnAt = Date.now();
+    box.querySelectorAll('.chg-ago').forEach(el => { if (+el.dataset.at > since && since) el.closest('.pr').classList.add('flap'); });
     box.querySelectorAll('input[name=printer]').forEach(r => r.onchange = () => {
       selected = r.value; store.set('pr_last_printer', selected); loadPrinterOpts();
       box.querySelectorAll('.pr').forEach(x => x.classList.toggle('sel', x.contains(r))); updateBtn();
@@ -522,7 +543,8 @@ function trackChanges() {
     lastStatus[p.id] = st;
   });
 }
-const agoShort = t => { const s = Math.round((Date.now() - t) / 1000); return s < 10 ? 'just now' : s < 60 ? `${s} s ago` : `${Math.round(s / 60)} min ago`; };
+const changedAgo = t => { const s = Math.max(1, Math.round((Date.now() - t) / 1000)); return s < 60 ? `${s} s ago` : `${Math.round(s / 60)} min ago`; };
+setInterval(() => document.querySelectorAll('.chg-ago').forEach(el => { el.textContent = changedAgo(+el.dataset.at); }), 1000);
 // Is the chosen printer able to print right now? Every message below is worded to match what the server will do.
 function prProblem(p) {
   if (!p) return null;
@@ -560,7 +582,7 @@ function loadPrinterOpts() {
 }
 
 $('#printBtn').onclick = async () => {
-  const btn = $('#printBtn'); btn.disabled = true; btn.dataset.busy = '1'; btn.textContent = 'Sending…';
+  const btn = $('#printBtn'); btn.disabled = true; btn.dataset.busy = '1'; btn.removeAttribute('aria-label'); btn.textContent = 'Sending…';
   const target = printers.find(x => x.id === selected), prob = prProblem(target);
   const advanced = {}; $$('[data-adv]').forEach(s => { if (s.value) advanced[s.dataset.adv] = s.value; });
   const options = { copies: +$('#copies').value || 1, page_ranges: $('#pages').value.trim(), sides: $('#sides').value, color: $('#color').value,
