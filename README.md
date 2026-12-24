@@ -214,3 +214,7 @@ Job states move through `queued → dispatched → printing → done | failed | 
 - The Windows and Mac connectors run while someone is signed in to that computer. For a printer that has to work with nobody signed in, use a Linux box or Pi, or Docker.
 - Whether a job printed is the operating system's view of it. If CUPS or the Windows spooler says done, PrintRelay says done, even if the printer later jams.
 - No IPP/AirPrint endpoint on the server yet, so devices can't add PrintRelay as a native printer. You print through the web UI, the share sheet, a Shortcut, or the API.
+
+## License
+
+Copyright © 2026 Michael Strasser. All rights reserved. The source code is published for viewing only: it may not be used, copied, modified, hosted or redistributed without written permission. See [LICENSE](LICENSE). Third-party components keep their own licenses; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
